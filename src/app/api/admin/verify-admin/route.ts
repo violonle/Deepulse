@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getAdminUser } from "@/lib/admin";
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
-    const { userId } = await request.json();
-
-    if (!userId) {
-      return NextResponse.json({ error: "User ID required" }, { status: 400 });
-    }
-
-    // 从本地数据库查询管理员
-    const adminUser = await prisma.adminUser.findUnique({
-      where: { userId },
-    });
+    const adminUser = await getAdminUser();
 
     if (!adminUser) {
       return NextResponse.json({ error: "Not an administrator" }, { status: 403 });
