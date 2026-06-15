@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env*.local
+npm-debug.log*
+README.md
+docs/
+phases/
+*.md
+.prettierrc
+.prettierignore
+eslint.config.mjs
+postcss.config.mjs
+tailwind.config.ts
+tsconfig.json

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #141713;
+  --primary: #141713;
+  --accent: #2f6f61;
+  --accent-soft: #edf5f1;
+  --link: #365f8c;
+  --card: #ffffff;
+  --muted: #667067;
+  --muted-soft: #f7f8f5;
+  --border: #e6e8e1;
+  --border-strong: #cfd5ca;
+  --risk: #b25e3d;
+  --score: #2f6f3e;
+  --sidebar: #fbfbf8;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #10120f;
+  --foreground: #eee9df;
+  --primary: #f5efe4;
+  --accent: #83b6a5;
+  --accent-soft: #17241f;
+  --link: #9fbad5;
+  --card: #141713;
+  --muted: #a8aea5;
+  --muted-soft: #191d18;
+  --border: #2b3028;
+  --border-strong: #424a3d;
+  --risk: #d69a7c;
+  --score: #9ed39d;
+  --sidebar: #0c0f0c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: "Inter", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
+.editorial-headline {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
