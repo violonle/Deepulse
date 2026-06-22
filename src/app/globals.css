@@ -65,3 +65,19 @@ a {
   font-family: Georgia, "Times New Roman", serif;
   letter-spacing: -0.01em;
 }
+
+.auth-outline-cta {
+  border: 1px solid #141713;
+  background: #ffffff;
+  color: #141713;
+}
+
+.auth-outline-cta:hover {
+  opacity: 0.82;
+}
+
+html.dark .auth-outline-cta {
+  border-color: #ffffff;
+  background: #000000;
+  color: #ffffff;
+}

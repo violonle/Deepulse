@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 
 interface AIProvider {
   id: string;
@@ -69,7 +68,7 @@ export default function ProvidersPage() {
       const data = await res.json();
       setProviders(data.providers || []);
       setModels(data.models || {});
-    } catch (err) {
+    } catch {
       setError("Failed to load data");
     } finally {
       setLoading(false);
@@ -165,7 +164,7 @@ export default function ProvidersPage() {
     try {
       await fetch(`/api/admin/ai-providers?id=${id}`, { method: "DELETE" });
       fetchData();
-    } catch (err) {
+    } catch {
       setError("Failed to delete");
     }
   };
@@ -176,7 +175,7 @@ export default function ProvidersPage() {
     try {
       await fetch(`/api/admin/ai-models?id=${id}`, { method: "DELETE" });
       fetchData();
-    } catch (err) {
+    } catch {
       setError("Failed to delete");
     }
   };

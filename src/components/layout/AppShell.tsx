@@ -42,6 +42,9 @@ export function AppShell({
                 <span className="truncate">Search signals, companies, topics...</span>
               </Link>
               <ThemeToggle />
+              <div className="hidden lg:block">
+                <UserMenu />
+              </div>
             </div>
           </header>
           {children}

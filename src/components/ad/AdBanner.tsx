@@ -35,10 +35,15 @@ export function AdBanner({ slot }: { slot: AdSlotType }) {
   if (!ad) return null;
 
   if (ad.type === "html" && ad.htmlContent) {
+    const sanitized = ad.htmlContent
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+      .replace(/on\w+\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/javascript\s*:/gi, "");
     return (
       <div
         className="ad-container overflow-hidden"
-        dangerouslySetInnerHTML={{ __html: ad.htmlContent }}
+        dangerouslySetInnerHTML={{ __html: sanitized }}
       />
     );
   }
