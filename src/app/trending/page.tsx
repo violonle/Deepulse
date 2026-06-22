@@ -5,6 +5,8 @@ import { cacheGet, cacheSet } from "@/lib/cache";
 import { Prisma } from "@prisma/client";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
 
+export const dynamic = "force-dynamic";
+
 type SignalWithArticleSummary = Prisma.SignalGetPayload<{
   select: {
     id: true;

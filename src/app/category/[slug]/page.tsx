@@ -7,6 +7,8 @@ import { Prisma } from "@prisma/client";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
 import { EventTracker } from "@/components/analytics/EventTracker";
 
+export const dynamic = "force-dynamic";
+
 type SignalWithArticleSummary = Prisma.SignalGetPayload<{
   select: {
     id: true;
@@ -107,6 +109,29 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     >
       <EventTracker eventType="category_view" category={slug} />
       <div className="mx-auto max-w-4xl">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: `${categoryName} — TechPulse`,
+              description: `Top ranked signals in ${categoryName}`,
+              url: `${APP_URL}/category/${slug}`,
+              mainEntity: {
+                "@type": "ItemList",
+                numberOfItems: signals.length,
+                itemListElement: signals.slice(0, 10).map((s, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${APP_URL}/news/${s.slug}`,
+                  name: s.article.title,
+                })),
+              },
+            }),
+          }}
+        />
+
         <PageHeader
           eyebrow="Category"
           title={categoryName}

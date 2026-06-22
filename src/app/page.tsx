@@ -4,6 +4,8 @@ import { cacheGet, cacheSet } from "@/lib/cache";
 import { BriefingHome } from "@/components/briefing/BriefingHome";
 import { getFollowedSignals } from "@/lib/follows";
 
+export const dynamic = "force-dynamic";
+
 type SignalData = {
   id: string;
   slug: string;
@@ -187,13 +189,22 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
   const userId = user?.id;
 
-  const [signals, latest, trends, topics, watchlist] = await Promise.all([
+  const [signals, latest, trends, topics, watchlist, interests] = await Promise.all([
     userId ? getPersonalizedSignals(userId) : getDefaultSignals(),
     getLatestSignals(),
     getTopTrends(),
     getTrendingTopics(),
     userId ? getWatchlist(userId) : Promise.resolve([]),
+    userId
+      ? prisma.userInterest.findMany({
+          where: { userId },
+          orderBy: { weight: "desc" },
+          take: 3,
+        })
+      : Promise.resolve([]),
   ]);
+
+  const topInterests = interests.map((i) => i.category);
 
   return (
     <BriefingHome
@@ -203,6 +214,7 @@ export default async function HomePage() {
       topics={topics}
       watchlist={watchlist as never}
       userId={userId}
+      topInterests={topInterests}
     />
   );
 }

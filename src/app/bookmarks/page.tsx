@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
+export const dynamic = "force-dynamic";
+
 export default async function BookmarksPage() {
   const supabase = await createClient();
   const {

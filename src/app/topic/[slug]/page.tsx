@@ -8,6 +8,8 @@ import { Prisma } from "@prisma/client";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
 import { TopicFollowButton } from "@/components/topic/TopicFollowButton";
 
+export const dynamic = "force-dynamic";
+
 type TopicWithSignals = Prisma.TopicGetPayload<{
   include: {
     topicSignals: {

@@ -11,6 +11,8 @@ import type { Metadata } from "next";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { Prisma } from "@prisma/client";
 
+export const dynamic = "force-dynamic";
+
 type SignalWithArticle = Prisma.SignalGetPayload<{
   select: {
     id: true;
