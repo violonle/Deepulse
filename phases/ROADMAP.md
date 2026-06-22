@@ -78,14 +78,14 @@ Phase 01 → 02 → 04 → 05 → 06 → 07 → 14 → 15 → 16
 |-------|------|----------------|
 | 01 | [PHASE_01.md](PHASE_01.md) | Project skeleton |
 | 02 | [PHASE_02.md](PHASE_02.md) | Database schema + seed |
-| 03 | [PHASE_03.md](PHASE_03.md) | Clerk authentication |
+| 03 | [PHASE_03.md](PHASE_03.md) | Supabase authentication |
 | 04 | [PHASE_04.md](PHASE_04.md) | RSS fetching pipeline |
 | 05 | [PHASE_05.md](PHASE_05.md) | AI signal generation |
 | 06 | [PHASE_06.md](PHASE_06.md) | Signal ranking engine |
 | 07 | [PHASE_07.md](PHASE_07.md) | Core website pages |
 | 08 | [PHASE_08.md](PHASE_08.md) | Full-text search |
 | 09 | [PHASE_09.md](PHASE_09.md) | Newsletter via Beehiiv |
-| 10 | [PHASE_10.md](PHASE_10.md) | Stripe subscriptions |
+| 10 | [PHASE_10.md](PHASE_10.md) | Paddle subscriptions |
 | 11 | [PHASE_11.md](PHASE_11.md) | Ad management system |
 | 12 | [PHASE_12.md](PHASE_12.md) | Personalized feed |
 | 13 | [PHASE_13.md](PHASE_13.md) | Admin dashboard |

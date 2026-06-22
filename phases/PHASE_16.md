@@ -56,17 +56,19 @@
 # Production secrets (set in Vercel dashboard)
 DATABASE_URL=                 # Neon connection string
 REDIS_URL=                    # Upstash connection
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_WEBHOOK_SECRET=
+NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=
+PADDLE_API_KEY=
+PADDLE_WEBHOOK_SECRET=
 OPENAI_API_KEY=
 BEEHIIV_API_KEY=
 BEEHIIV_PUBLICATION_ID=
 NEXT_PUBLIC_POSTHOG_KEY=
 NEXT_PUBLIC_POSTHOG_HOST=
 NEXT_PUBLIC_APP_URL=https://techpulse.io
+ALERT_DELIVERY_WEBHOOK_URL=
 ```
 
 ### Domain Setup
@@ -102,8 +104,8 @@ pg_dump $DATABASE_URL > backup_$(date +%Y%m%d).sql
 ```
 □ No secrets in code or git history
 □ Environment variables secured in Vercel
-□ Stripe webhook signature verification enabled
-□ Clerk middleware protecting all auth routes
+□ Paddle webhook signature verification enabled
+□ Supabase Auth middleware protecting all auth routes
 □ Admin routes role-checked
 □ Rate limiting on API endpoints
 □ CORS configured correctly
@@ -131,12 +133,12 @@ FUNCTIONALITY
 □ User sign-up works
 □ User sign-in works
 □ Settings page works
-□ Bookmarks work (Pro+)
-□ Watchlist works (Intelligence)
+□ Bookmarks work (Premium+)
+□ Watchlist works (Premium)
 □ Newsletter sends daily
 □ Newsletter sends weekly
-□ Stripe checkout works
-□ Stripe webhooks handle events
+□ Paddle checkout works
+□ Paddle webhooks handle events
 □ Plan enforcement works
 □ Ad display works
 □ Ad tracking works
@@ -180,7 +182,7 @@ SECURITY
 □ Run full smoke test
 □ Verify RSS fetching in production
 □ Verify AI pipeline in production
-□ Verify Stripe in production (live mode)
+□ Verify Paddle in production (live mode)
 □ Verify Beehiiv in production
 □ Send test newsletter
 □ Monitor error rates for 24 hours
@@ -200,8 +202,8 @@ SECURITY
 - [ ] Set up Neon production database
 - [ ] Set up Upstash production Redis
 - [ ] Deploy Railway workers
-- [ ] Switch Stripe to live mode
-- [ ] Switch Clerk to production
+- [ ] Switch Paddle to live mode
+- [ ] Switch Supabase to production
 - [ ] Switch OpenAI to production keys
 - [ ] Configure Beehiiv production
 - [ ] Set up Sentry error tracking
@@ -213,7 +215,7 @@ SECURITY
 - [ ] Verify performance targets
 - [ ] Verify SEO elements
 - [ ] Test newsletter delivery
-- [ ] Test Stripe payment flow
+- [ ] Test Paddle payment flow
 - [ ] Monitor for 24 hours
 - [ ] Fix any issues found
 - [ ] Write deployment documentation
@@ -226,7 +228,7 @@ SECURITY
 - [ ] Site live at techpulse.io
 - [ ] All pages load correctly
 - [ ] All features functional
-- [ ] Stripe live mode working
+- [ ] Paddle live mode working
 - [ ] Newsletter delivering correctly
 - [ ] RSS fetching automated
 - [ ] AI pipeline running
