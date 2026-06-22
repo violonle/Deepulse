@@ -380,13 +380,13 @@ BullMQ
 
 Authentication
 
-Clerk
+Supabase Auth
 
 ---
 
 Payments
 
-Stripe
+Paddle
 
 ---
 
@@ -1645,7 +1645,7 @@ Security Rules
 
 Authentication:
 
-Clerk
+Supabase Auth
 
 ---
 
