@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { PricingCard } from "@/components/pricing/PricingCard";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
 
+export const dynamic = "force-dynamic";
+
 export default async function PricingPage() {
   const supabase = await createClient();
   const {

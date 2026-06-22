@@ -70,11 +70,11 @@ export function PricingCard({ currentPlan }: PricingPageProps) {
           Premium
         </h3>
         <div className="mt-4">
-          <span className="font-mono text-4xl text-[var(--foreground)]">$29</span>
+          <span className="font-mono text-4xl text-[var(--foreground)]">$19</span>
           <span className="ml-1 text-xs text-[var(--muted)]">/month</span>
         </div>
         <p className="mt-1 text-[10px] tracking-[0.08em] text-[var(--muted)] uppercase">
-          or $299/year
+          or $199/year
         </p>
         <ul className="mt-6 space-y-3 text-sm text-[var(--muted)]">
           <li>+ Everything in Free</li>
@@ -106,7 +106,7 @@ export function PricingCard({ currentPlan }: PricingPageProps) {
               disabled={loading === "premium-year"}
               className="w-full rounded-md border border-[var(--foreground)] py-3 text-xs font-medium tracking-[0.08em] text-[var(--foreground)] uppercase hover:bg-[var(--muted-soft)] disabled:opacity-50"
             >
-              {loading === "premium-year" ? "Loading..." : "Subscribe Yearly ($299)"}
+              {loading === "premium-year" ? "Loading..." : "Subscribe Yearly ($199)"}
             </button>
           </div>
         )}

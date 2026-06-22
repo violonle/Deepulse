@@ -13,7 +13,7 @@ export async function GET() {
         email: true,
         name: true,
         plan: true,
-        stripeCustomerId: true,
+        paymentCustomerId: true,
         createdAt: true,
         updatedAt: true,
         _count: {

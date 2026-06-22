@@ -64,7 +64,7 @@ export default function PaymentConfigPage() {
 
       setConfig(configData);
       setPrices(pricesData || []);
-    } catch (err) {
+    } catch {
       setError("Failed to load data");
     } finally {
       setLoading(false);
@@ -141,7 +141,7 @@ export default function PaymentConfigPage() {
         body: JSON.stringify({ action: "deletePrice", id }),
       });
       fetchData();
-    } catch (err) {
+    } catch {
       setError("Failed to delete");
     }
   };
