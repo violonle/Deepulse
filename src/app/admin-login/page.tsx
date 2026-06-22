@@ -35,7 +35,7 @@ export default function AdminSignInPage() {
       return;
     }
 
-    console.log("User logged in:", authData.user.id);
+    console.log("User logged in successfully");
 
     // 2. 检查管理员
     try {
