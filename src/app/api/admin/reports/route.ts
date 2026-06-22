@@ -1,20 +1,61 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/admin";
+import { TrendReportPeriod } from "@prisma/client";
 
-export async function GET() {
+const periods = new Set<TrendReportPeriod>([
+  "seven_days",
+  "thirty_days",
+  "ninety_days",
+  "one_eighty_days",
+]);
+
+export async function GET(request: Request) {
   const adminError = await requireAdminApi();
   if (adminError) return adminError;
 
-  const reports = await prisma.trendReport.findMany({
-    include: {
-      trend: { select: { name: true, slug: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const { searchParams } = new URL(request.url);
+  const page = Math.max(parseInt(searchParams.get("page") || "1", 10), 1);
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "50", 10), 1), 100);
+  const period = searchParams.get("period");
+  const trendId = searchParams.get("trendId");
 
-  return NextResponse.json({ reports });
+  const where = {
+    ...(period && periods.has(period as TrendReportPeriod)
+      ? { period: period as TrendReportPeriod }
+      : {}),
+    ...(trendId ? { trendId } : {}),
+  };
+
+  const [reports, total, trends] = await Promise.all([
+    prisma.trendReport.findMany({
+      where,
+      include: {
+        trend: { select: { id: true, name: true, slug: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.trendReport.count({ where }),
+    prisma.trend.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+      take: 200,
+    }),
+  ]);
+
+  return NextResponse.json({
+    reports,
+    trends,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  });
 }
 
 export async function PATCH(request: Request) {

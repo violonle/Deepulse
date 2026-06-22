@@ -25,6 +25,12 @@ export function WatchlistsManager() {
   const [message, setMessage] = useState("");
   const [adding, setAdding] = useState(false);
 
+  const alertOptions = [
+    { type: "major_event", label: "Major event" },
+    { type: "momentum_change", label: "Momentum" },
+    { type: "report_ready", label: "Report ready" },
+  ];
+
   useEffect(() => {
     fetchWatchlists();
   }, []);
@@ -71,6 +77,54 @@ export function WatchlistsManager() {
     setItems((current) => current.filter((item) => item.id !== id));
   }
 
+  async function toggleAlertRule(item: WatchlistItem, alertType: string) {
+    const existing = item.alertRules?.find((rule) => rule.alertType === alertType);
+
+    if (existing) {
+      const res = await fetch("/api/alerts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: existing.id, enabled: !existing.enabled }),
+      });
+      if (res.ok) {
+        setItems((current) =>
+          current.map((watchlist) =>
+            watchlist.id === item.id
+              ? {
+                  ...watchlist,
+                  alertRules: watchlist.alertRules?.map((rule) =>
+                    rule.id === existing.id ? { ...rule, enabled: !rule.enabled } : rule
+                  ),
+                }
+              : watchlist
+          )
+        );
+      }
+      return;
+    }
+
+    const res = await fetch("/api/alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchlistId: item.id, alertType, enabled: true }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setItems((current) =>
+        current.map((watchlist) =>
+          watchlist.id === item.id
+            ? {
+                ...watchlist,
+                alertRules: [...(watchlist.alertRules || []), data.alertRule],
+              }
+            : watchlist
+        )
+      );
+    } else {
+      setMessage(data.error || "Unable to update alert rule.");
+    }
+  }
+
   return (
     <div>
       <form
@@ -84,6 +138,7 @@ export function WatchlistsManager() {
         >
           <option value="company">Company</option>
           <option value="topic">Topic</option>
+          <option value="trend">Trend</option>
           <option value="keyword">Keyword</option>
         </select>
         <input
@@ -133,6 +188,26 @@ export function WatchlistsManager() {
                 {item.alertRules?.length
                   ? `${item.alertRules.length} alert rule${item.alertRules.length === 1 ? "" : "s"}`
                   : "No alert rules"}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {alertOptions.map((option) => {
+                  const rule = item.alertRules?.find((entry) => entry.alertType === option.type);
+                  const active = Boolean(rule?.enabled);
+                  return (
+                    <button
+                      key={option.type}
+                      type="button"
+                      onClick={() => toggleAlertRule(item, option.type)}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-medium tracking-[0.06em] uppercase transition ${
+                        active
+                          ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]"
+                          : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <button

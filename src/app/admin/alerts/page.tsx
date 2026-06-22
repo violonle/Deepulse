@@ -9,20 +9,51 @@ interface AlertRow {
   createdAt: string;
   user: { email: string };
   watchlist: { type: string; keyword: string };
+  _count?: { deliveries: number };
+}
+
+interface AlertDeliveryRow {
+  id: string;
+  status: string;
+  channel: string;
+  createdAt: string;
+  sentAt?: string | null;
+  errorMessage?: string | null;
+  user: { email: string };
+  alertRule: { alertType: string; watchlist: { keyword: string } };
+  signal?: { slug: string; article: { title: string } } | null;
+  report?: { trend: { name: string; slug: string } } | null;
 }
 
 export default function AdminAlertsPage() {
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
+  const [deliveries, setDeliveries] = useState<AlertDeliveryRow[]>([]);
+  const [enabled, setEnabled] = useState("");
+  const [alertType, setAlertType] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
 
   async function fetchAlerts() {
-    const res = await fetch("/api/admin/alerts");
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "50",
+      includeDeliveries: "1",
+    });
+    if (enabled) params.set("enabled", enabled);
+    if (alertType) params.set("alertType", alertType);
+
+    const res = await fetch(`/api/admin/alerts?${params}`);
     const data = await res.json();
     setAlerts(data.alertRules || []);
+    setDeliveries(data.deliveries || []);
+    setTotalPages(data.pagination?.totalPages || 1);
   }
 
   useEffect(() => {
     fetchAlerts();
-  }, []);
+  }, [page, enabled, alertType]);
 
   async function toggleAlert(alert: AlertRow) {
     const res = await fetch("/api/admin/alerts", {
@@ -34,6 +65,48 @@ export default function AdminAlertsPage() {
       setAlerts((current) =>
         current.map((item) => (item.id === alert.id ? { ...item, enabled: !item.enabled } : item))
       );
+    }
+  }
+
+  async function evaluateAlerts() {
+    setBusy("evaluate");
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/alerts/evaluate", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage(
+          `Evaluated ${data.rulesEvaluated || 0} rules, queued ${data.pendingDeliveries || 0} deliveries.`
+        );
+        await fetchAlerts();
+      } else {
+        setMessage(data.error || "Alert evaluation failed.");
+      }
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function deliverAlerts() {
+    setBusy("deliver");
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/alerts/deliver", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 25 }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage(
+          `Delivery run complete: ${data.sent || 0} sent, ${data.failed || 0} failed, ${data.skipped || 0} skipped.`
+        );
+        await fetchAlerts();
+      } else {
+        setMessage(data.error || "Alert delivery failed.");
+      }
+    } finally {
+      setBusy("");
     }
   }
 
@@ -49,6 +122,56 @@ export default function AdminAlertsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Alert Rules</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">Manage user watchlist alert rules.</p>
       </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <select
+          value={enabled}
+          onChange={(event) => {
+            setPage(1);
+            setEnabled(event.target.value);
+          }}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">All statuses</option>
+          <option value="true">Enabled</option>
+          <option value="false">Disabled</option>
+        </select>
+        <select
+          value={alertType}
+          onChange={(event) => {
+            setPage(1);
+            setAlertType(event.target.value);
+          }}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">All alert types</option>
+          <option value="major_event">Major event</option>
+          <option value="momentum_change">Momentum change</option>
+          <option value="report_ready">Report ready</option>
+          <option value="trend_spike">Trend spike</option>
+          <option value="funding">Funding</option>
+          <option value="partnership">Partnership</option>
+          <option value="product_launch">Product launch</option>
+          <option value="regulation">Regulation</option>
+          <option value="acquisition">Acquisition</option>
+        </select>
+        <button
+          onClick={evaluateAlerts}
+          disabled={busy !== ""}
+          className="h-10 rounded-md border border-[var(--foreground)] px-4 text-sm disabled:opacity-50"
+        >
+          {busy === "evaluate" ? "Evaluating" : "Evaluate"}
+        </button>
+        <button
+          onClick={deliverAlerts}
+          disabled={busy !== ""}
+          className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)] disabled:opacity-50"
+        >
+          {busy === "deliver" ? "Delivering" : "Deliver Pending"}
+        </button>
+      </div>
+
+      {message && <p className="text-sm text-[var(--muted)]">{message}</p>}
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {alerts.length === 0 ? (
@@ -68,6 +191,9 @@ export default function AdminAlertsPage() {
                 </div>
                 <div className="text-sm text-[var(--muted)] uppercase">
                   {alert.alertType.replaceAll("_", " ")}
+                  <div className="mt-1 text-xs normal-case">
+                    {alert._count?.deliveries || 0} deliveries
+                  </div>
                 </div>
                 <button
                   onClick={() => toggleAlert(alert)}
@@ -88,6 +214,62 @@ export default function AdminAlertsPage() {
           </div>
         )}
       </div>
+
+      <div className="flex items-center justify-between text-sm text-[var(--muted)]">
+        <button
+          onClick={() => setPage((current) => Math.max(current - 1, 1))}
+          disabled={page <= 1}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Previous
+        </button>
+        <span>
+          Page {page} / {totalPages}
+        </span>
+        <button
+          onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+          disabled={page >= totalPages}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
+
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
+        <div className="border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">Recent Deliveries</h2>
+        </div>
+        {deliveries.length === 0 ? (
+          <div className="p-8 text-sm text-[var(--muted)]">No alert deliveries yet.</div>
+        ) : (
+          <div className="divide-y divide-[var(--border)]">
+            {deliveries.map((delivery) => (
+              <div
+                key={delivery.id}
+                className="grid gap-3 px-5 py-4 text-sm lg:grid-cols-[1fr_130px_160px]"
+              >
+                <div>
+                  <div className="font-medium">
+                    {delivery.signal?.article.title ||
+                      delivery.report?.trend.name ||
+                      delivery.alertRule.watchlist.keyword}
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--muted)]">
+                    {delivery.user.email} · {delivery.alertRule.alertType.replaceAll("_", " ")}
+                  </div>
+                  {delivery.errorMessage && (
+                    <div className="mt-1 text-xs text-[var(--risk)]">{delivery.errorMessage}</div>
+                  )}
+                </div>
+                <div className="text-[var(--muted)] uppercase">{delivery.status}</div>
+                <div className="text-xs text-[var(--muted)]">
+                  {new Date(delivery.sentAt || delivery.createdAt).toLocaleString()}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

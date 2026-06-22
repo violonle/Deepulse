@@ -119,6 +119,52 @@ export async function invalidateFeedCaches() {
   }
 }
 
+export async function recalculateTrendMomentum() {
+  const now = new Date();
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+  const trends = await prisma.trend.findMany({
+    where: { isActive: true },
+    select: { id: true, slug: true },
+  });
+
+  let updated = 0;
+
+  for (const trend of trends) {
+    const [recentCount, olderCount] = await Promise.all([
+      prisma.trendSignal.count({
+        where: { trendId: trend.id, createdAt: { gte: sevenDaysAgo } },
+      }),
+      prisma.trendSignal.count({
+        where: {
+          trendId: trend.id,
+          createdAt: { gte: thirtyDaysAgo, lt: sevenDaysAgo },
+        },
+      }),
+    ]);
+
+    const weeklyRate = recentCount;
+    const priorWeeklyRate = olderCount / 3;
+
+    let momentumScore = 50;
+    if (priorWeeklyRate > 0) {
+      const velocity = weeklyRate / Math.max(priorWeeklyRate, 1);
+      momentumScore = Math.min(100, Math.round(50 + (velocity - 1) * 25));
+    } else if (weeklyRate > 0) {
+      momentumScore = Math.min(85, 50 + weeklyRate * 5);
+    }
+
+    await prisma.trend.update({
+      where: { id: trend.id },
+      data: { momentumScore, updatedAt: now },
+    });
+    updated++;
+  }
+
+  return { updated, total: trends.length };
+}
+
 export async function recalculateScores() {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 

@@ -438,6 +438,45 @@ function EmptyBriefing() {
   );
 }
 
+const interestLabels: Record<string, string> = {
+  ai: "AI & ML",
+  ev: "Electric Mobility",
+  energy: "Energy Systems",
+  climate_tech: "Climate Tech",
+  robotics: "Robotics",
+  semiconductors: "Semiconductors",
+  space: "Space Systems",
+};
+
+function SectionOrder({ signedIn }: { signedIn: boolean }) {
+  const sections = signedIn
+    ? ["Following", "For You", "Trending", "Top Signals"]
+    : ["Trending", "Top Signals", "Latest"];
+
+  return (
+    <nav className="mb-7 flex flex-wrap gap-2 border-b border-[var(--border)] pb-4">
+      {sections.map((section, index) => (
+        <Link
+          key={section}
+          href={
+            section === "Following"
+              ? "/following"
+              : section === "Trending"
+                ? "/trending"
+                : section === "Latest"
+                  ? "/latest"
+                  : "/"
+          }
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] text-[var(--muted)] uppercase transition hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+        >
+          <span className="font-mono text-[10px]">{index + 1}</span>
+          {section}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function BriefingHome({
   signals,
   latest,
@@ -445,6 +484,7 @@ export function BriefingHome({
   topics,
   watchlist,
   userId,
+  topInterests,
 }: {
   signals: Signal[];
   latest: Signal[];
@@ -452,6 +492,7 @@ export function BriefingHome({
   topics: Topic[];
   watchlist: WatchlistItem[];
   userId?: string;
+  topInterests?: string[];
 }) {
   const [lead, ...rest] = signals;
   const briefingSignals = rest.slice(0, 7);
@@ -473,6 +514,22 @@ export function BriefingHome({
               <div className="mt-1 text-sm text-[var(--muted)]">
                 {userId ? "Personalized edition" : "Global edition"}
               </div>
+              {userId && topInterests && topInterests.length > 0 && (
+                <div className="mt-3 flex items-center gap-2">
+                  <span className="text-[10px] tracking-[0.1em] text-[var(--muted)] uppercase">
+                    Your interests
+                  </span>
+                  {topInterests.map((cat) => (
+                    <Link
+                      key={cat}
+                      href={`/category/${cat}`}
+                      className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-[10px] text-[var(--muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+                    >
+                      {interestLabels[cat] ?? cat}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <Link
@@ -483,8 +540,13 @@ export function BriefingHome({
                 <span className="truncate">Search signals, companies, topics...</span>
               </Link>
               <ThemeToggle />
+              <div className="hidden lg:block">
+                <UserMenu />
+              </div>
             </div>
           </header>
+
+          <SectionOrder signedIn={Boolean(userId)} />
 
           {lead ? (
             <>

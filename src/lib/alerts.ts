@@ -41,6 +41,12 @@ export type AlertEvaluationResult = {
   pendingDeliveryCount: number;
 };
 
+export type AlertDeliveryResult = {
+  deliveryId: string;
+  status: "sent" | "failed" | "skipped";
+  message?: string;
+};
+
 function normalizeKeyword(value: string) {
   return value.trim().toLowerCase();
 }
@@ -105,6 +111,47 @@ function reportMatchesWatchlist(
   );
 }
 
+function textMatchesAny(text: string, terms: string[]) {
+  const normalized = text.toLowerCase();
+  return terms.some((term) => normalized.includes(term));
+}
+
+function signalMatchesAlertType(
+  rule: AlertRule,
+  signal: {
+    overallScore: number;
+    trendScore: number;
+    tags: Prisma.JsonValue;
+    summary?: string | null;
+    article?: { title?: string | null } | null;
+  }
+) {
+  const tags = jsonStringArray(signal.tags).join(" ");
+  const text = `${signal.article?.title || ""} ${signal.summary || ""} ${tags}`;
+
+  if (rule.alertType === "major_event") return signal.overallScore >= 80;
+  if (rule.alertType === "momentum_change" || rule.alertType === "trend_spike") {
+    return signal.trendScore >= 75;
+  }
+  if (rule.alertType === "funding") {
+    return textMatchesAny(text, ["funding", "fundraise", "raised", "series ", "investment"]);
+  }
+  if (rule.alertType === "partnership") {
+    return textMatchesAny(text, ["partner", "partnership", "alliance", "collaboration"]);
+  }
+  if (rule.alertType === "product_launch") {
+    return textMatchesAny(text, ["launch", "released", "introduces", "unveils", "rollout"]);
+  }
+  if (rule.alertType === "regulation") {
+    return textMatchesAny(text, ["regulation", "regulator", "policy", "compliance", "law"]);
+  }
+  if (rule.alertType === "acquisition") {
+    return textMatchesAny(text, ["acquire", "acquisition", "merger", "buyout"]);
+  }
+
+  return false;
+}
+
 export async function evaluateAlertRules(options?: { since?: Date; alertRuleId?: string }) {
   const since = options?.since ?? new Date(Date.now() - 24 * 60 * 60 * 1000);
 
@@ -152,11 +199,7 @@ export async function evaluateAlertRules(options?: { since?: Date; alertRuleId?:
   const results = alertRules.map((rule: AlertRuleWithWatchlist): AlertEvaluationResult => {
     const matchingSignals = recentSignals
       .filter((signal) => matchesWatchlistSignal(rule.watchlist, signal))
-      .filter((signal) => {
-        if (rule.alertType === "major_event") return signal.overallScore >= 80;
-        if (rule.alertType === "momentum_change") return signal.trendScore >= 75;
-        return false;
-      })
+      .filter((signal) => signalMatchesAlertType(rule, signal))
       .map((signal) => ({
         id: signal.id,
         slug: signal.slug,
@@ -235,6 +278,148 @@ export async function evaluateAlertRules(options?: { since?: Date; alertRuleId?:
         ].filter(Boolean) as Prisma.AlertDeliveryWhereInput[],
       },
     });
+  }
+
+  return results;
+}
+
+function buildAlertSubject(delivery: {
+  alertRule: AlertRule & { watchlist: Watchlist };
+  signal?: { article?: { title?: string | null } | null } | null;
+  report?: { trend?: { name?: string | null } | null } | null;
+}) {
+  const watchTarget = delivery.alertRule.watchlist.keyword;
+  const alertType = delivery.alertRule.alertType.replaceAll("_", " ");
+  if (delivery.signal) {
+    return `TechPulse alert: ${alertType} for ${watchTarget}`;
+  }
+  if (delivery.report) {
+    return `TechPulse report ready: ${delivery.report.trend?.name || watchTarget}`;
+  }
+  return `TechPulse alert: ${watchTarget}`;
+}
+
+function buildAlertHtml(delivery: {
+  alertRule: AlertRule & { watchlist: Watchlist };
+  signal?: {
+    slug: string;
+    summary: string;
+    overallScore: number;
+    trendScore: number;
+    article?: { title?: string | null; source?: { name?: string | null } | null } | null;
+  } | null;
+  report?: {
+    summary: string;
+    futureOutlook?: string | null;
+    trend?: { name?: string | null; slug?: string | null } | null;
+  } | null;
+}) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const watchlist = delivery.alertRule.watchlist;
+  const alertType = delivery.alertRule.alertType.replaceAll("_", " ");
+
+  if (delivery.signal) {
+    const title = delivery.signal.article?.title || "Matched signal";
+    return `
+      <h2>TechPulse Alert</h2>
+      <p><strong>${alertType}</strong> matched your ${watchlist.type} watchlist: <strong>${watchlist.keyword}</strong>.</p>
+      <h3>${title}</h3>
+      <p>${delivery.signal.summary}</p>
+      <p>Overall score: ${Math.round(delivery.signal.overallScore)} · Trend score: ${Math.round(delivery.signal.trendScore)}</p>
+      <p><a href="${appUrl}/news/${delivery.signal.slug}">Open signal</a></p>
+    `;
+  }
+
+  if (delivery.report) {
+    return `
+      <h2>TechPulse Report Ready</h2>
+      <p>A trend report matched your ${watchlist.type} watchlist: <strong>${watchlist.keyword}</strong>.</p>
+      <h3>${delivery.report.trend?.name || "Trend report"}</h3>
+      <p>${delivery.report.summary}</p>
+      ${delivery.report.futureOutlook ? `<p><strong>Outlook:</strong> ${delivery.report.futureOutlook}</p>` : ""}
+      <p><a href="${appUrl}/trends/${delivery.report.trend?.slug || ""}">Open trend</a></p>
+    `;
+  }
+
+  return `<p>TechPulse alert matched ${watchlist.keyword}.</p>`;
+}
+
+async function sendAlertWebhook(payload: {
+  to: string;
+  subject: string;
+  html: string;
+  deliveryId: string;
+}) {
+  const webhookUrl = process.env.ALERT_DELIVERY_WEBHOOK_URL;
+  if (!webhookUrl) {
+    throw new Error("ALERT_DELIVERY_WEBHOOK_URL is not configured");
+  }
+
+  const res = await fetch(webhookUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Alert webhook failed: ${res.status} ${body.slice(0, 300)}`);
+  }
+}
+
+export async function deliverPendingAlertDeliveries(options?: { limit?: number }) {
+  const limit = Math.min(options?.limit ?? 25, 100);
+  const deliveries = await prisma.alertDelivery.findMany({
+    where: { status: "pending", channel: "email" },
+    include: {
+      user: { select: { email: true } },
+      alertRule: { include: { watchlist: true } },
+      signal: {
+        include: {
+          article: { select: { title: true, source: { select: { name: true } } } },
+        },
+      },
+      report: { include: { trend: { select: { name: true, slug: true } } } },
+    },
+    orderBy: { createdAt: "asc" },
+    take: limit,
+  });
+
+  const results: AlertDeliveryResult[] = [];
+  if (!process.env.ALERT_DELIVERY_WEBHOOK_URL) {
+    return deliveries.map((delivery) => ({
+      deliveryId: delivery.id,
+      status: "skipped",
+      message: "ALERT_DELIVERY_WEBHOOK_URL is not configured",
+    }));
+  }
+
+  for (const delivery of deliveries) {
+    try {
+      if (!delivery.user.email) {
+        throw new Error("User email is missing");
+      }
+
+      await sendAlertWebhook({
+        to: delivery.user.email,
+        subject: buildAlertSubject(delivery),
+        html: buildAlertHtml(delivery),
+        deliveryId: delivery.id,
+      });
+
+      await prisma.alertDelivery.update({
+        where: { id: delivery.id },
+        data: { status: "sent", sentAt: new Date(), errorMessage: null },
+      });
+      results.push({ deliveryId: delivery.id, status: "sent" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown alert delivery error";
+      await prisma.alertDelivery.update({
+        where: { id: delivery.id },
+        data: { status: "failed", errorMessage: message },
+      });
+      results.push({ deliveryId: delivery.id, status: "failed", message });
+    }
   }
 
   return results;

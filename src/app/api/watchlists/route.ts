@@ -3,7 +3,7 @@ import { getUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasAccess } from "@/lib/plan-gate";
 
-const allowedTypes = new Set(["company", "topic", "keyword"]);
+const allowedTypes = new Set(["company", "topic", "trend", "keyword"]);
 
 export async function GET() {
   const userId = await getUserId();

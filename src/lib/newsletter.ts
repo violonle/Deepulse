@@ -227,9 +227,91 @@ export async function generateCategoryNewsletter(category: string) {
 }
 
 export async function generatePersonalizedNewsletter(userId: string) {
-  const followedSignals = await getFollowedSignals(userId, 10);
+  const [followedSignals, interests, follows] = await Promise.all([
+    getFollowedSignals(userId, 10),
+    prisma.userInterest.findMany({
+      where: { userId },
+      orderBy: { weight: "desc" },
+      take: 3,
+    }),
+    prisma.userFollow.findMany({
+      where: { userId, entityType: "trend" },
+      take: 5,
+    }),
+  ]);
+
+  const interestCategories = interests.map((i) => i.category);
+  const followedTrendIds = follows.map((f) => f.entityId);
+
+  let interestSignals: typeof followedSignals = [];
+  if (interestCategories.length > 0 && followedSignals.length < 10) {
+    interestSignals = (await prisma.signal.findMany({
+      where: { category: { in: interestCategories as never[] } },
+      select: {
+        id: true,
+        slug: true,
+        category: true,
+        summary: true,
+        overallScore: true,
+        whyItMatters: true,
+        tags: true,
+        article: {
+          select: {
+            title: true,
+            url: true,
+            publishedAt: true,
+            source: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: { overallScore: "desc" },
+      take: 10 - followedSignals.length,
+    })) as typeof followedSignals;
+  }
+
+  let trendSignals: typeof followedSignals = [];
+  if (followedTrendIds.length > 0 && followedSignals.length + interestSignals.length < 10) {
+    const trendSignalIds = (
+      await prisma.trendSignal.findMany({
+        where: { trendId: { in: followedTrendIds } },
+        select: { signalId: true },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      })
+    ).map((ts) => ts.signalId);
+
+    if (trendSignalIds.length > 0) {
+      trendSignals = (await prisma.signal.findMany({
+        where: { id: { in: trendSignalIds } },
+        select: {
+          id: true,
+          slug: true,
+          category: true,
+          summary: true,
+          overallScore: true,
+          whyItMatters: true,
+          tags: true,
+          article: {
+            select: {
+              title: true,
+              url: true,
+              publishedAt: true,
+              source: { select: { name: true } },
+            },
+          },
+        },
+        orderBy: { overallScore: "desc" },
+        take: 10 - followedSignals.length - interestSignals.length,
+      })) as typeof followedSignals;
+    }
+  }
+
+  const allSignals = [...followedSignals, ...interestSignals, ...trendSignals]
+    .filter((s, i, arr) => arr.findIndex((x) => x.id === s.id) === i)
+    .slice(0, 10);
+
   const fallbackSignals =
-    followedSignals.length > 0
+    allSignals.length > 0
       ? []
       : await prisma.signal.findMany({
           select: {
@@ -253,7 +335,7 @@ export async function generatePersonalizedNewsletter(userId: string) {
           take: 10,
         });
 
-  const signals = followedSignals.length > 0 ? followedSignals : fallbackSignals;
+  const signals = allSignals.length > 0 ? allSignals : fallbackSignals;
   const date = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
@@ -261,8 +343,15 @@ export async function generatePersonalizedNewsletter(userId: string) {
     day: "numeric",
   });
 
+  const interestLabel = interestCategories
+    .slice(0, 2)
+    .map((c) => CATEGORY_NAMES[c] || c)
+    .join(" & ");
+
   const html = renderDailyBrief(signals as never[], date);
-  const subject = `Deepulse Personalized Brief — ${date}`;
+  const subject = interestLabel
+    ? `TechPulse ${interestLabel} Brief — ${date}`
+    : `TechPulse Personalized Brief — ${date}`;
 
   return { subject, html, signalCount: signals.length };
 }

@@ -1,7 +1,17 @@
 import { AnalystConsole } from "@/components/intelligence/AnalystConsole";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
+import { redirect } from "next/navigation";
+import { getPremiumAccess } from "@/lib/premium-access";
 
-export default function AnalystPage() {
+export default async function AnalystPage() {
+  const access = await getPremiumAccess();
+  if (!access.userId) {
+    redirect("/sign-in?redirect=/intelligence/analyst");
+  }
+  if (!access.hasPremium) {
+    redirect("/pricing?from=/intelligence/analyst");
+  }
+
   return (
     <AppShell
       rail={

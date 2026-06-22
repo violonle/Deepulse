@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { recalculateScores, invalidateFeedCaches } from "@/lib/ranking";
+import { recalculateScores, recalculateTrendMomentum, invalidateFeedCaches } from "@/lib/ranking";
 
 const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
@@ -7,8 +7,13 @@ async function processRecalculate() {
   console.log("[Ranking] Starting score recalculation...");
   const result = await recalculateScores();
   console.log(`[Ranking] Updated ${result.updated}/${result.total} signals`);
+
+  console.log("[Ranking] Recalculating trend momentum...");
+  const momentum = await recalculateTrendMomentum();
+  console.log(`[Ranking] Updated momentum for ${momentum.updated}/${momentum.total} trends`);
+
   await invalidateFeedCaches();
-  return result;
+  return { ...result, trendsUpdated: momentum.updated };
 }
 
 const worker = new Worker("signal-score", processRecalculate, {

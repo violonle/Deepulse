@@ -33,6 +33,7 @@ const translations = {
 const typeLabels = {
   company: { en: "Company", zh: "公司" },
   topic: { en: "Topic", zh: "主题" },
+  trend: { en: "Trend", zh: "趋势" },
   keyword: { en: "Keyword", zh: "关键词" },
 };
 
@@ -46,6 +47,7 @@ interface WatchlistRow {
   notifyEmail: boolean;
   createdAt?: string | null;
   user?: { email?: string | null };
+  alertRules?: Array<{ id: string; enabled: boolean; alertType: string }>;
 }
 
 const getLocale = (): Locale => {
@@ -61,6 +63,25 @@ export default function AdminWatchlists() {
   const [locale, setLocale] = useState<Locale>("en");
   const [watchlists, setWatchlists] = useState<WatchlistRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  async function loadWatchlists() {
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: "50" });
+    if (search.trim()) params.set("q", search.trim());
+    if (type) params.set("type", type);
+    try {
+      const res = await fetch(`/api/admin/watchlist?${params}`);
+      const data = await res.json();
+      setWatchlists(data.watchlists || []);
+      setTotalPages(data.pagination?.totalPages || 1);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const t = (key: string) =>
     translations[locale]?.[key as keyof typeof translations.en] ||
@@ -87,14 +108,14 @@ export default function AdminWatchlists() {
 
   useEffect(() => {
     setLocale(getLocale());
-    fetch("/api/admin/watchlist")
-      .then((res) => res.json())
-      .then((data) => {
-        setWatchlists(data.watchlists || []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, []);
+    loadWatchlists();
+  }, [page, type]);
+
+  function applySearch(event: React.FormEvent) {
+    event.preventDefault();
+    setPage(1);
+    loadWatchlists();
+  }
 
   const getTypeLabel = (type: string) => {
     const config = typeLabels[type as keyof typeof typeLabels];
@@ -107,6 +128,35 @@ export default function AdminWatchlists() {
         <h1 className="text-2xl font-semibold tracking-tight">{t("watchlists.title")}</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">{t("watchlists.manage")}</p>
       </div>
+
+      <form
+        onSubmit={applySearch}
+        className="flex flex-wrap gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
+      >
+        <input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={locale === "zh" ? "搜索关键词或邮箱" : "Search keyword or email"}
+          className="h-10 min-w-[260px] flex-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        />
+        <select
+          value={type}
+          onChange={(event) => {
+            setType(event.target.value);
+            setPage(1);
+          }}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">{locale === "zh" ? "全部类型" : "All types"}</option>
+          <option value="company">{getTypeLabel("company")}</option>
+          <option value="topic">{getTypeLabel("topic")}</option>
+          <option value="trend">{getTypeLabel("trend")}</option>
+          <option value="keyword">{getTypeLabel("keyword")}</option>
+        </select>
+        <button className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)]">
+          {locale === "zh" ? "搜索" : "Search"}
+        </button>
+      </form>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
@@ -125,9 +175,10 @@ export default function AdminWatchlists() {
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
           <div className="grid grid-cols-12 border-b border-[var(--border)] bg-[var(--muted-soft)] px-6 py-3 text-xs font-medium tracking-wider text-[var(--muted)] uppercase">
             <div className="col-span-2">{t("watchlists.user")}</div>
-            <div className="col-span-3">{t("watchlists.keyword")}</div>
+            <div className="col-span-2">{t("watchlists.keyword")}</div>
             <div className="col-span-2">{t("watchlists.type")}</div>
             <div className="col-span-2">{t("watchlists.notify")}</div>
+            <div className="col-span-1">Alerts</div>
             <div className="col-span-2">{t("watchlists.createdAt")}</div>
             <div className="col-span-1">{t("watchlists.actions")}</div>
           </div>
@@ -138,7 +189,7 @@ export default function AdminWatchlists() {
                 className="grid grid-cols-12 items-center px-6 py-4 hover:bg-[var(--muted-soft)]"
               >
                 <div className="col-span-2 truncate">{wl.user?.email || wl.userId || "-"}</div>
-                <div className="col-span-3 font-medium">{wl.keyword}</div>
+                <div className="col-span-2 font-medium">{wl.keyword}</div>
                 <div className="col-span-2">
                   <span className="rounded-full bg-[var(--muted-soft)] px-2.5 py-1 text-xs font-medium">
                     {getTypeLabel(wl.type)}
@@ -157,6 +208,9 @@ export default function AdminWatchlists() {
                         : "No"}
                   </span>
                 </div>
+                <div className="col-span-1 text-xs text-[var(--muted)]">
+                  {wl.alertRules?.filter((rule) => rule.enabled).length || 0} alerts
+                </div>
                 <div className="col-span-2 text-sm text-[var(--muted)]">
                   {wl.createdAt ? new Date(wl.createdAt).toLocaleDateString() : "-"}
                 </div>
@@ -174,6 +228,26 @@ export default function AdminWatchlists() {
           </div>
         </div>
       )}
+
+      <div className="flex items-center justify-between text-sm text-[var(--muted)]">
+        <button
+          onClick={() => setPage((current) => Math.max(current - 1, 1))}
+          disabled={page <= 1}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Previous
+        </button>
+        <span>
+          Page {page} / {totalPages}
+        </span>
+        <button
+          onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+          disabled={page >= totalPages}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }

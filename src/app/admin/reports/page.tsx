@@ -6,24 +6,46 @@ interface ReportRow {
   id: string;
   period: string;
   summary: string;
+  keyEvents?: string[] | null;
+  keyCompanies?: string[] | null;
+  trendScore?: number | null;
   futureOutlook?: string | null;
   createdAt: string;
-  trend: { name: string; slug: string };
+  trend: { id: string; name: string; slug: string };
+}
+
+interface TrendOption {
+  id: string;
+  name: string;
 }
 
 export default function AdminReportsPage() {
   const [reports, setReports] = useState<ReportRow[]>([]);
+  const [trends, setTrends] = useState<TrendOption[]>([]);
   const [editing, setEditing] = useState<ReportRow | null>(null);
+  const [period, setPeriod] = useState("");
+  const [trendId, setTrendId] = useState("");
+  const [generateTrendId, setGenerateTrendId] = useState("");
+  const [generatePeriod, setGeneratePeriod] = useState("thirty_days");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [message, setMessage] = useState("");
+  const [generating, setGenerating] = useState(false);
 
   async function fetchReports() {
-    const res = await fetch("/api/admin/reports");
+    const params = new URLSearchParams({ page: String(page), limit: "50" });
+    if (period) params.set("period", period);
+    if (trendId) params.set("trendId", trendId);
+    const res = await fetch(`/api/admin/reports?${params}`);
     const data = await res.json();
     setReports(data.reports || []);
+    setTrends(data.trends || []);
+    setTotalPages(data.pagination?.totalPages || 1);
   }
 
   useEffect(() => {
     fetchReports();
-  }, []);
+  }, [page, period, trendId]);
 
   async function saveReport() {
     if (!editing) return;
@@ -44,6 +66,29 @@ export default function AdminReportsPage() {
     if (res.ok) setReports((current) => current.filter((report) => report.id !== id));
   }
 
+  async function generateReport(event: React.FormEvent) {
+    event.preventDefault();
+    if (!generateTrendId) return;
+    setGenerating(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/admin/reports/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trendId: generateTrendId, period: generatePeriod }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage(`Generated report for ${data.report.trendName}.`);
+        await fetchReports();
+      } else {
+        setMessage(data.error || "Report generation failed.");
+      }
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -52,6 +97,74 @@ export default function AdminReportsPage() {
           Edit or delete imported/generated trend reports.
         </p>
       </div>
+
+      <form
+        onSubmit={generateReport}
+        className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 md:grid-cols-[1fr_180px_150px]"
+      >
+        <select
+          value={generateTrendId}
+          onChange={(event) => setGenerateTrendId(event.target.value)}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">Select trend</option>
+          {trends.map((trend) => (
+            <option key={trend.id} value={trend.id}>
+              {trend.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={generatePeriod}
+          onChange={(event) => setGeneratePeriod(event.target.value)}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="seven_days">7 days</option>
+          <option value="thirty_days">30 days</option>
+          <option value="ninety_days">90 days</option>
+          <option value="one_eighty_days">180 days</option>
+        </select>
+        <button
+          disabled={generating || !generateTrendId}
+          className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)] disabled:opacity-50"
+        >
+          {generating ? "Generating" : "Generate Report"}
+        </button>
+      </form>
+
+      <div className="flex flex-wrap gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <select
+          value={period}
+          onChange={(event) => {
+            setPage(1);
+            setPeriod(event.target.value);
+          }}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">All periods</option>
+          <option value="seven_days">7 days</option>
+          <option value="thirty_days">30 days</option>
+          <option value="ninety_days">90 days</option>
+          <option value="one_eighty_days">180 days</option>
+        </select>
+        <select
+          value={trendId}
+          onChange={(event) => {
+            setPage(1);
+            setTrendId(event.target.value);
+          }}
+          className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+        >
+          <option value="">All trends</option>
+          {trends.map((trend) => (
+            <option key={trend.id} value={trend.id}>
+              {trend.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {message && <p className="text-sm text-[var(--muted)]">{message}</p>}
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {reports.length === 0 ? (
@@ -70,7 +183,17 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="text-sm text-[var(--muted)] uppercase">{report.period}</div>
-                <p className="line-clamp-2 text-sm text-[var(--muted)]">{report.summary}</p>
+                <div className="text-sm text-[var(--muted)]">
+                  <p className="line-clamp-2">{report.summary}</p>
+                  <div className="mt-1 text-xs">
+                    {report.trendScore
+                      ? `${Math.round(report.trendScore)} trend score`
+                      : "No score"}
+                    {Array.isArray(report.keyCompanies) && report.keyCompanies.length > 0
+                      ? ` · ${report.keyCompanies.slice(0, 3).join(", ")}`
+                      : ""}
+                  </div>
+                </div>
                 <div className="flex gap-3 text-sm">
                   <button onClick={() => setEditing(report)} className="text-[var(--accent)]">
                     Edit
@@ -85,6 +208,26 @@ export default function AdminReportsPage() {
         )}
       </div>
 
+      <div className="flex items-center justify-between text-sm text-[var(--muted)]">
+        <button
+          onClick={() => setPage((current) => Math.max(current - 1, 1))}
+          disabled={page <= 1}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Previous
+        </button>
+        <span>
+          Page {page} / {totalPages}
+        </span>
+        <button
+          onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+          disabled={page >= totalPages}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
+
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-2xl rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
@@ -95,9 +238,10 @@ export default function AdminReportsPage() {
                 onChange={(e) => setEditing({ ...editing, period: e.target.value })}
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm"
               >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
+                <option value="seven_days">7 days</option>
+                <option value="thirty_days">30 days</option>
+                <option value="ninety_days">90 days</option>
+                <option value="one_eighty_days">180 days</option>
               </select>
               <textarea
                 value={editing.summary}

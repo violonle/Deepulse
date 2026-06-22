@@ -10,21 +10,24 @@ import { createPost, publishPost } from "@/lib/beehiiv";
 
 const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
+type NewsletterType =
+  | "daily_brief"
+  | "weekly_roundup"
+  | "ai_daily"
+  | "ev_daily"
+  | "energy_weekly"
+  | "semiconductor_weekly"
+  | "space_weekly"
+  | "personalized";
+
 interface NewsletterJobData {
-  type:
-    | "daily_brief"
-    | "weekly_roundup"
-    | "ai_daily"
-    | "ev_daily"
-    | "energy_weekly"
-    | "semiconductor_weekly"
-    | "space_weekly"
-    | "personalized";
+  type: NewsletterType;
   userId?: string;
+  premiumUserIds?: string[];
 }
 
 async function processNewsletter(job: Job<NewsletterJobData>) {
-  const { type } = job.data;
+  const { type, premiumUserIds } = job.data;
 
   console.log(`[Newsletter] Generating ${type}...`);
 
@@ -62,15 +65,33 @@ async function processNewsletter(job: Job<NewsletterJobData>) {
       throw new Error(`Unknown newsletter type: ${type}`);
   }
 
+  const recipientCount = premiumUserIds?.length || 0;
+
   const newsletter = await prisma.newsletter.create({
     data: {
       name: result.subject,
       type: type as never,
       status: "draft",
       contentHtml: result.html,
-      recipientCount: 0,
+      recipientCount,
     },
   });
+
+  const beehiivConfigured = !!(process.env.BEEHIIV_API_KEY && process.env.BEEHIIV_PUBLICATION_ID);
+
+  if (!beehiivConfigured) {
+    console.log(`[Newsletter] ${type} generated (mock mode - Beehiiv not configured)`);
+    console.log(`[Newsletter] Subject: ${result.subject}`);
+    console.log(`[Newsletter] Content length: ${result.html.length} chars`);
+
+    return {
+      newsletterId: newsletter.id,
+      status: "skipped",
+      signalCount: result.signalCount,
+      recipientCount,
+      mock: true,
+    };
+  }
 
   try {
     const post = await createPost(result.subject, result.html);
@@ -82,11 +103,19 @@ async function processNewsletter(job: Job<NewsletterJobData>) {
         status: "sent",
         beehiivCampaignId: post.id,
         sentAt: new Date(),
+        recipientCount,
       },
     });
 
-    console.log(`[Newsletter] ${type} sent: ${result.signalCount} signals`);
-    return { newsletterId: newsletter.id, status: "sent", signalCount: result.signalCount };
+    console.log(
+      `[Newsletter] ${type} sent: ${result.signalCount} signals, ${recipientCount} recipients`
+    );
+    return {
+      newsletterId: newsletter.id,
+      status: "sent",
+      signalCount: result.signalCount,
+      recipientCount,
+    };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
 

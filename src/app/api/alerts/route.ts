@@ -4,7 +4,17 @@ import { getUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasAccess } from "@/lib/plan-gate";
 
-const alertTypes = new Set<AlertType>(["major_event", "momentum_change", "report_ready"]);
+const alertTypes = new Set<AlertType>([
+  "major_event",
+  "momentum_change",
+  "report_ready",
+  "trend_spike",
+  "funding",
+  "partnership",
+  "product_launch",
+  "regulation",
+  "acquisition",
+]);
 
 async function requirePremiumUser() {
   const userId = await getUserId();

@@ -35,6 +35,7 @@ const translations = {
     "sidebar.signals": "Signals",
     "sidebar.topics": "Topics",
     "sidebar.trends": "Trends",
+    "sidebar.analyst": "Analyst Queries",
     "sidebar.users": "Users",
     "sidebar.subscriptions": "Subscriptions",
     "sidebar.bookmarks": "Bookmarks",
@@ -60,6 +61,7 @@ const translations = {
     "sidebar.signals": "信号",
     "sidebar.topics": "主题",
     "sidebar.trends": "趋势",
+    "sidebar.analyst": "分析师查询",
     "sidebar.users": "用户",
     "sidebar.subscriptions": "订阅",
     "sidebar.bookmarks": "收藏",
@@ -107,6 +109,7 @@ const menuGroups: MenuGroup[] = [
       { labelKey: "sidebar.signals", href: "/admin/signals", icon: Zap },
       { labelKey: "sidebar.topics", href: "/admin/topics", icon: TrendingUp },
       { labelKey: "sidebar.trends", href: "/admin/trends", icon: TrendingUp },
+      { labelKey: "sidebar.analyst", href: "/admin/analyst", icon: Bot },
     ],
   },
   {

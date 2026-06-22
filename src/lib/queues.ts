@@ -31,3 +31,16 @@ export const articleProcessQueue = new Queue("article-process", {
     removeOnFail: { count: 50 },
   },
 });
+
+export const newsletterQueue = new Queue("newsletter-generate", {
+  ...getRedisConnection(),
+  defaultJobOptions: {
+    attempts: 2,
+    backoff: {
+      type: "exponential",
+      delay: 30000,
+    },
+    removeOnComplete: { count: 50 },
+    removeOnFail: { count: 20 },
+  },
+});

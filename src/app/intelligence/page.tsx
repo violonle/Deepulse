@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { AppShell, InfoRail, PageHeader, RailSection } from "@/components/layout/AppShell";
+import { redirect } from "next/navigation";
+import { getPremiumAccess } from "@/lib/premium-access";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,14 @@ async function getIntelligenceData() {
 }
 
 export default async function IntelligencePage() {
+  const access = await getPremiumAccess();
+  if (!access.userId) {
+    redirect("/sign-in?redirect=/intelligence");
+  }
+  if (!access.hasPremium) {
+    redirect("/pricing?from=/intelligence");
+  }
+
   const { reports, trends } = await getIntelligenceData();
 
   return (

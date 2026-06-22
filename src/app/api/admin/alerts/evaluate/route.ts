@@ -17,6 +17,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     results,
+    rulesEvaluated: results.length,
+    pendingDeliveries: results.reduce((sum, item) => sum + item.pendingDeliveryCount, 0),
     totalRules: results.length,
     totalSignalMatches: results.reduce((sum, item) => sum + item.signalMatches.length, 0),
     totalReportMatches: results.reduce((sum, item) => sum + item.reportMatches.length, 0),

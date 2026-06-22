@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 interface CitationSignal {
@@ -20,11 +20,30 @@ interface AnalystResult {
   };
 }
 
+interface AnalystHistoryItem {
+  id: string;
+  query: string;
+  answer: string;
+  citations?: AnalystResult["citations"];
+  createdAt: string;
+}
+
 export function AnalystConsole() {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<AnalystResult | null>(null);
+  const [history, setHistory] = useState<AnalystHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  async function loadHistory() {
+    const res = await fetch("/api/analyst/query");
+    const data = await res.json();
+    if (res.ok) setHistory(data.history || []);
+  }
+
+  useEffect(() => {
+    loadHistory().catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,6 +61,7 @@ export function AnalystConsole() {
 
       if (res.ok) {
         setResult(data);
+        await loadHistory();
       } else {
         setMessage(data.error || "Unable to run analyst query.");
       }
@@ -75,6 +95,35 @@ export function AnalystConsole() {
       </form>
 
       {message && <p className="text-sm text-[var(--risk)]">{message}</p>}
+
+      {history.length > 0 && (
+        <section className="rounded-md border border-[var(--border)] p-5">
+          <h2 className="text-sm font-semibold tracking-[0.14em] text-[var(--muted)] uppercase">
+            Recent Queries
+          </h2>
+          <div className="mt-4 divide-y divide-[var(--border)]">
+            {history.slice(0, 5).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setQuery(item.query);
+                  setResult({
+                    answer: item.answer,
+                    citations: item.citations || { signals: [], trends: [], reports: [] },
+                  });
+                }}
+                className="block w-full py-3 text-left text-sm hover:text-[var(--link)]"
+              >
+                <span className="line-clamp-1">{item.query}</span>
+                <span className="mt-1 block text-xs text-[var(--muted)]">
+                  {new Date(item.createdAt).toLocaleString()}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {result && (
         <section className="space-y-6">
