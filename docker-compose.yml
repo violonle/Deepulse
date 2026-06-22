@@ -11,12 +11,38 @@ services:
       - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/techpulse
       - REDIS_URL=redis://redis:6379
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
-      - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
-      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
-      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - SUPABASE_WEBHOOK_SECRET=${SUPABASE_WEBHOOK_SECRET}
+      - NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=${NEXT_PUBLIC_PADDLE_CLIENT_TOKEN}
+      - PADDLE_API_KEY=${PADDLE_API_KEY}
+      - PADDLE_WEBHOOK_SECRET=${PADDLE_WEBHOOK_SECRET}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - BEEHIIV_API_KEY=${BEEHIIV_API_KEY}
+      - BEEHIIV_PUBLICATION_ID=${BEEHIIV_PUBLICATION_ID}
+      - ALERT_DELIVERY_WEBHOOK_URL=${ALERT_DELIVERY_WEBHOOK_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "dist/apps/worker.js"]
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/techpulse
+      - REDIS_URL=redis://redis:6379
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - BEEHIIV_API_KEY=${BEEHIIV_API_KEY}
+      - BEEHIIV_PUBLICATION_ID=${BEEHIIV_PUBLICATION_ID}
+      - ALERT_DELIVERY_WEBHOOK_URL=${ALERT_DELIVERY_WEBHOOK_URL}
     depends_on:
       postgres:
         condition: service_healthy

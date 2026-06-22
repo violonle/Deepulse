@@ -9,6 +9,7 @@ async function startWorkers() {
   const { trendReportWorker } = await import("./trend-report.worker");
   const { alertWorker } = await import("./alert-eval.worker");
   const { startNewsletterCron, stopNewsletterCron } = await import("../lib/newsletter-cron");
+  const { startRssCron, stopRssCron } = await import("../lib/rss-cron");
 
   const workers = [
     rssFetchWorker,
@@ -21,10 +22,12 @@ async function startWorkers() {
   ];
 
   startNewsletterCron();
+  startRssCron();
 
   const shutdown = async () => {
     console.log("Shutting down workers...");
     stopNewsletterCron();
+    stopRssCron();
     await Promise.all(workers.map((w) => w.close()));
     process.exit(0);
   };
