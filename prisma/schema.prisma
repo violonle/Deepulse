@@ -30,6 +30,10 @@ enum SignalCategory {
 enum UserPlan {
   free
   premium
+  // pro / intelligence are legacy values from the pre-V4 tiered model.
+  // Kept in the enum because PostgreSQL cannot drop existing enum values
+  // without a destructive migration. Code MUST treat them as equivalent
+  // to `premium` (see src/lib/plan-gate.ts: normalizePlan).
   pro
   intelligence
 }
@@ -80,6 +84,7 @@ enum NewsletterStatus {
 enum WatchlistType {
   company
   topic
+  trend
   keyword
 }
 
@@ -90,6 +95,10 @@ enum FollowEntityType {
 }
 
 enum TrendReportPeriod {
+  seven_days
+  thirty_days
+  ninety_days
+  one_eighty_days
   daily
   weekly
   monthly
@@ -99,6 +108,12 @@ enum AlertType {
   major_event
   momentum_change
   report_ready
+  trend_spike
+  funding
+  partnership
+  product_launch
+  regulation
+  acquisition
 }
 
 enum UserEventType {
@@ -271,13 +286,18 @@ model TrendReport {
   trendId       String            @db.Uuid
   period        TrendReportPeriod
   summary       String
+  keyEvents     Json?
+  keyCompanies  Json?
+  trendScore    Float?
   futureOutlook String?
+  generatedAt   DateTime          @default(now())
   createdAt     DateTime          @default(now())
 
   trend         Trend             @relation(fields: [trendId], references: [id], onDelete: Cascade)
   alertDeliveries AlertDelivery[]
 
   @@index([trendId])
+  @@index([generatedAt(sort: Desc)])
   @@index([period, createdAt(sort: Desc)])
   @@map("trend_reports")
 }
@@ -302,7 +322,7 @@ model User {
   email                String              @unique
   name                 String?
   plan                 UserPlan            @default(free)
-  stripeCustomerId     String?             @unique
+  paymentCustomerId    String?             @unique
   beehiivSubscriberId  String?
   createdAt            DateTime            @default(now())
   updatedAt            DateTime?
@@ -314,12 +334,13 @@ model User {
   watchlists           Watchlist[]
   alertRules           AlertRule[]
   alertDeliveries      AlertDelivery[]
+  analystQueries       AnalystQuery[]
   userEvents           UserEvent[]
   adminUser            AdminUser?
   newsletterSubscribers NewsletterSubscriber[]
 
   @@index([email])
-  @@index([stripeCustomerId])
+  @@index([paymentCustomerId])
   @@map("users")
 }
 
@@ -341,8 +362,8 @@ model UserFollow {
 model UserSubscription {
   id                   String    @id @default(uuid()) @db.Uuid
   userId               String    @db.Uuid
-  stripeSubscriptionId String    @unique
-  stripePriceId        String
+  providerSubscriptionId String  @unique
+  providerPriceId      String
   plan                 UserPlan
   status               String
   currentPeriodStart   DateTime?
@@ -354,7 +375,7 @@ model UserSubscription {
   user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([stripeSubscriptionId])
+  @@index([providerSubscriptionId])
   @@index([status])
   @@map("user_subscriptions")
 }
@@ -433,6 +454,8 @@ model AlertDelivery {
   reportId    String?   @db.Uuid
   channel     String
   status      String
+  sentAt      DateTime?
+  errorMessage String?
   createdAt   DateTime  @default(now())
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -446,6 +469,21 @@ model AlertDelivery {
   @@index([alertRuleId])
   @@index([status])
   @@map("alert_deliveries")
+}
+
+model AnalystQuery {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  query     String
+  answer    String
+  citations Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@map("analyst_queries")
 }
 
 model UserEvent {
@@ -681,10 +719,6 @@ model PaymentConfig {
   paddleApiKey        String?         // 加密存储
   paddleClientToken   String?
   paddleWebhookSecret String?
-
-  // Stripe 配置 (保留以便迁移)
-  stripeSecretKey     String?
-  stripeWebhookSecret String?
 
   createdAt           DateTime        @default(now())
   updatedAt           DateTime?
