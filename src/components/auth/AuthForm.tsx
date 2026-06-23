@@ -16,6 +16,11 @@ export function AuthForm({ type }: AuthFormProps) {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const supabase = createClient();
 
+  const getAuthRedirectUrl = () => {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+    return `${appUrl.replace(/\/$/, "")}/auth/callback`;
+  };
+
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -34,7 +39,7 @@ export function AuthForm({ type }: AuthFormProps) {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: getAuthRedirectUrl(),
           },
         });
         if (error) throw error;
@@ -58,7 +63,7 @@ export function AuthForm({ type }: AuthFormProps) {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: getAuthRedirectUrl(),
       },
     });
 
@@ -74,7 +79,7 @@ export function AuthForm({ type }: AuthFormProps) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: getAuthRedirectUrl(),
       },
     });
     if (error) {
