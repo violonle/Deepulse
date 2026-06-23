@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface ReportRow {
   id: string;
@@ -32,7 +32,7 @@ export default function AdminReportsPage() {
   const [message, setMessage] = useState("");
   const [generating, setGenerating] = useState(false);
 
-  async function fetchReports() {
+  const fetchReports = useCallback(async () => {
     const params = new URLSearchParams({ page: String(page), limit: "50" });
     if (period) params.set("period", period);
     if (trendId) params.set("trendId", trendId);
@@ -41,11 +41,11 @@ export default function AdminReportsPage() {
     setReports(data.reports || []);
     setTrends(data.trends || []);
     setTotalPages(data.pagination?.totalPages || 1);
-  }
+  }, [page, period, trendId]);
 
   useEffect(() => {
     fetchReports();
-  }, [page, period, trendId]);
+  }, [fetchReports]);
 
   async function saveReport() {
     if (!editing) return;

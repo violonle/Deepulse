@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface AnalystQueryRow {
   id: string;
@@ -26,18 +26,18 @@ export default function AdminAnalystQueriesPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  async function loadQueries() {
+  const loadQueries = useCallback(async () => {
     const params = new URLSearchParams({ page: String(page), limit: "50" });
     if (search.trim()) params.set("q", search.trim());
     const res = await fetch(`/api/admin/analyst-queries?${params}`);
     const data = await res.json();
     setQueries(data.queries || []);
     setTotalPages(data.pagination?.totalPages || 1);
-  }
+  }, [page, search]);
 
   useEffect(() => {
     loadQueries();
-  }, [page]);
+  }, [loadQueries]);
 
   function applySearch(event: React.FormEvent) {
     event.preventDefault();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface AlertRow {
   id: string;
@@ -35,7 +35,7 @@ export default function AdminAlertsPage() {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
 
-  async function fetchAlerts() {
+  const fetchAlerts = useCallback(async () => {
     const params = new URLSearchParams({
       page: String(page),
       limit: "50",
@@ -49,11 +49,11 @@ export default function AdminAlertsPage() {
     setAlerts(data.alertRules || []);
     setDeliveries(data.deliveries || []);
     setTotalPages(data.pagination?.totalPages || 1);
-  }
+  }, [page, enabled, alertType]);
 
   useEffect(() => {
     fetchAlerts();
-  }, [page, enabled, alertType]);
+  }, [fetchAlerts]);
 
   async function toggleAlert(alert: AlertRow) {
     const res = await fetch("/api/admin/alerts", {

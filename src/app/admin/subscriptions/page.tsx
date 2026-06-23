@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { CreditCard, Crown, User } from "lucide-react";
 
 const translations = {
@@ -88,7 +88,7 @@ export default function AdminSubscriptions() {
     translations.en[key as keyof typeof translations.en] ||
     key;
 
-  async function loadSubscriptions() {
+  const loadSubscriptions = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "50" });
     if (search.trim()) params.set("q", search.trim());
@@ -101,12 +101,12 @@ export default function AdminSubscriptions() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [page, plan, search]);
 
   useEffect(() => {
     setLocale(getLocale());
     loadSubscriptions();
-  }, [page, plan]);
+  }, [loadSubscriptions]);
 
   function applySearch(event: React.FormEvent) {
     event.preventDefault();
