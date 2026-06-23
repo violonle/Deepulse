@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
-import { getAdminUser } from "@/lib/admin";
+import { getAdminSession } from "@/lib/admin";
 
 export async function POST() {
   try {
-    const adminUser = await getAdminUser();
+    const adminSession = await getAdminSession();
 
-    if (!adminUser) {
-      return NextResponse.json({ error: "Not an administrator" }, { status: 403 });
+    if (!adminSession) {
+      return NextResponse.json({ error: "Admin login required" }, { status: 401 });
     }
 
     return NextResponse.json({
       success: true,
-      role: adminUser.role,
+      username: adminSession.username,
+      role: adminSession.role,
     });
   } catch (error) {
     console.error("Verify admin error:", error);

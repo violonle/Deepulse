@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Zap, FileText, Users, AlertTriangle, TrendingUp, Clock } from "lucide-react";
 
 // 内联翻译
@@ -64,9 +65,20 @@ interface DashboardData {
   }>;
 }
 
+const EMPTY_DASHBOARD_DATA: DashboardData = {
+  signalCount: 0,
+  articleCount: 0,
+  userCount: 0,
+  errorCount: 0,
+  plans: { free: 0, premium: 0 },
+  recentSignals: [],
+};
+
 export default function AdminDashboard() {
+  const router = useRouter();
   const [locale, setLocale] = useState<Locale>("en");
   const [data, setData] = useState<DashboardData | null>(null);
+  const [authError, setAuthError] = useState(false);
 
   const t = (key: string) =>
     translations[locale]?.[key as keyof typeof translations.en] ||
@@ -76,24 +88,48 @@ export default function AdminDashboard() {
   useEffect(() => {
     setLocale(getLocale());
     fetch("/api/admin/stats")
-      .then((res) => res.json())
-      .then((data) => setData(data))
+      .then((res) => {
+        if (res.status === 401 || res.status === 403) {
+          setAuthError(true);
+          router.replace("/admin-login?redirect=/admin");
+          return null;
+        }
+        return res.json();
+      })
+      .then((json) => {
+        if (json && json.plans) {
+          setData({
+            ...EMPTY_DASHBOARD_DATA,
+            ...json,
+            plans: { ...EMPTY_DASHBOARD_DATA.plans, ...json.plans },
+          });
+        } else {
+          setData(EMPTY_DASHBOARD_DATA);
+        }
+      })
       .catch(() => {
-        setData({
-          signalCount: 0,
-          articleCount: 0,
-          userCount: 0,
-          errorCount: 0,
-          plans: { free: 0, premium: 0 },
-          recentSignals: [],
-        });
+        setData(EMPTY_DASHBOARD_DATA);
       });
-  }, []);
+  }, [router]);
 
   if (!data) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[var(--accent)]" />
+      <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+        {authError ? (
+          <>
+            <AlertTriangle className="h-10 w-10 text-red-500" />
+            <p className="text-lg font-medium text-red-600">Admin access required</p>
+            <p className="text-sm text-[var(--muted)]">
+              Please{" "}
+              <a href="/admin-login" className="text-[var(--accent)] hover:underline">
+                log in
+              </a>{" "}
+              with an admin account to view this page.
+            </p>
+          </>
+        ) : (
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[var(--accent)]" />
+        )}
       </div>
     );
   }

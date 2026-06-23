@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { getAdminUser } from "@/lib/admin";
+import { getAdminSession } from "@/lib/admin";
 
 export async function GET() {
-  const adminUser = await getAdminUser();
+  const adminSession = await getAdminSession();
 
-  if (!adminUser) {
+  if (!adminSession) {
     return NextResponse.json(
-      { error: { code: "FORBIDDEN", message: "Admin access required" } },
-      { status: 403 }
+      { error: { code: "UNAUTHORIZED", message: "Admin login required" } },
+      { status: 401 }
     );
   }
 
   return NextResponse.json({
     success: true,
-    email: adminUser.user.email,
-    role: adminUser.role,
+    username: adminSession.username,
+    role: adminSession.role,
   });
 }

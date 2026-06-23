@@ -1,7 +1,7 @@
-import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { getRateLimit } from "@/lib/rate-limit";
+import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-session";
 
 export async function middleware(request: NextRequest) {
   const { nextUrl, cookies } = request;
@@ -35,31 +35,10 @@ async function handleRequest(request: NextRequest, nextUrl: URL, cookies: any) {
     return response;
   }
 
-  // 管理后台页面需要登录（暂时禁用严格检查）
   if (isAdminPage) {
-    // 创建 Supabase 客户端检查是否已登录
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookies.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) => {
-              cookies.set(name, value);
-            });
-          },
-        },
-      }
-    );
+    const adminSession = await verifyAdminSessionToken(cookies.get(ADMIN_SESSION_COOKIE)?.value);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (!adminSession) {
       const loginUrl = new URL("/admin-login", nextUrl.origin);
       loginUrl.searchParams.set("redirect", nextUrl.pathname);
       return NextResponse.redirect(loginUrl);
@@ -70,5 +49,5 @@ async function handleRequest(request: NextRequest, nextUrl: URL, cookies: any) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/admin/:path*"],
+  matcher: ["/api/:path*", "/admin", "/admin/:path*"],
 };

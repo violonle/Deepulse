@@ -31,8 +31,8 @@ export default function AdminSignInPage() {
         return;
       }
 
-      // 登录成功，跳转到管理后台
-      router.push("/admin");
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      router.replace(redirect?.startsWith("/admin") ? redirect : "/admin");
     } catch (err) {
       console.error("Login error:", err);
       setError("Failed to connect to server");

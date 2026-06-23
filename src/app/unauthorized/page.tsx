@@ -12,11 +12,11 @@ export default function UnauthorizedPage() {
             Access denied
           </div>
           <h1 className="editorial-headline mt-3 text-4xl leading-tight">
-            This account is not an admin.
+            Admin login is required.
           </h1>
           <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
-            Administrators must be pre-created in the database. Create the Supabase Auth user first,
-            then add a matching `admin_users` record.
+            Administrators must sign in with a pre-created username and password before accessing
+            the management console.
           </p>
           <Link
             href="/"
