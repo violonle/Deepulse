@@ -289,7 +289,7 @@ function buildAlertSubject(delivery: {
   report?: { trend?: { name?: string | null } | null } | null;
 }) {
   const watchTarget = delivery.alertRule.watchlist.keyword;
-  const alertType = delivery.alertRule.alertType.replaceAll("_", " ");
+  const alertType = String(delivery.alertRule.alertType).replaceAll("_", " ");
   if (delivery.signal) {
     return `TechPulse alert: ${alertType} for ${watchTarget}`;
   }
@@ -316,7 +316,7 @@ function buildAlertHtml(delivery: {
 }) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const watchlist = delivery.alertRule.watchlist;
-  const alertType = delivery.alertRule.alertType.replaceAll("_", " ");
+  const alertType = String(delivery.alertRule.alertType).replaceAll("_", " ");
 
   if (delivery.signal) {
     const title = delivery.signal.article?.title || "Matched signal";

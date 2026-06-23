@@ -650,6 +650,19 @@ model AdminUser {
   @@map("admin_users")
 }
 
+model AdminCredentials {
+  id              String   @id @default(uuid()) @db.Uuid
+  username        String   @unique
+  passwordHash    String   @map("password_hash")
+  role            String   @default("admin")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime? @map("updated_at")
+
+  @@index([username])
+  @@map("admin_credentials")
+}
+
 // ============================================================
 // AI Provider Configuration
 // ============================================================
@@ -659,6 +672,9 @@ enum AIProviderType {
   anthropic
   google
   azure_openai
+  siliconflow
+  deepseek
+  alibaba_wanxiang
   custom
 }
 

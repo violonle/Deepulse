@@ -359,7 +359,10 @@ export default function ProvidersPage() {
                   <option value="anthropic">Anthropic</option>
                   <option value="google">Google</option>
                   <option value="azure_openai">Azure OpenAI</option>
-                  <option value="custom">Custom</option>
+                  <option value="siliconflow">硅基流动 (SiliconFlow)</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="alibaba_wanxiang">阿里云百炼</option>
+                  <option value="custom">Custom (自定义)</option>
                 </select>
               </div>
               <div>

@@ -12,6 +12,17 @@ const securityHeaders = [
 
 const nextConfig = {
   // output: "standalone", // Uncomment for Docker/standalone deployments only; breaks `next dev`
+  output: "standalone",
+  webpack: (config: any, { isServer }: { isServer: boolean }) => {
+    // Handle ioredis node:diagnostics_channel import issue
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        node: false,
+      };
+    }
+    return config;
+  },
   async headers() {
     return [
       {

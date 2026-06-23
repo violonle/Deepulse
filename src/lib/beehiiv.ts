@@ -15,7 +15,11 @@ interface BeehiivSubscription {
   status: string;
 }
 
-async function beehiivRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function beehiivRequest<T = unknown>(
+  method: string,
+  path: string,
+  body?: unknown
+): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: {
@@ -30,7 +34,7 @@ async function beehiivRequest<T>(method: string, path: string, body?: unknown): 
     throw new Error(`Beehiiv API error: ${res.status} - ${err}`);
   }
 
-  return res.json();
+  return res.json() as T;
 }
 
 export async function createPost(subjectLine: string, html: string): Promise<BeehiivPost> {

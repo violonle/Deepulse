@@ -88,10 +88,10 @@ export async function createPaddleCheckout(
     throw new Error(`Paddle API error: ${error}`);
   }
 
-  const data = await response.json();
+  const json = (await response.json()) as { id: string; url: string };
   return {
-    checkoutId: data.id,
-    url: data.url,
+    checkoutId: json.id,
+    url: json.url,
   };
 }
 

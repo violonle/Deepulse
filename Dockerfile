@@ -20,6 +20,7 @@ ENV NODE_ENV=production
 
 RUN npx prisma generate
 RUN npm run build
+RUN npm run build:worker
 
 # Stage 3: Runner
 FROM node:20-alpine AS runner

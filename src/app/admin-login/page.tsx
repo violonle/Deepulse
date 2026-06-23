@@ -2,60 +2,40 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 export default function AdminSignInPage() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const supabase = createClient();
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    // 1. 登录
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (authError) {
-      setError(authError.message);
-      setLoading(false);
-      return;
-    }
-
-    if (!authData.user) {
-      setError("Login failed: No user");
-      setLoading(false);
-      return;
-    }
-
-    console.log("User logged in successfully");
-
-    // 2. 检查管理员
     try {
-      const res = await fetch("/api/admin/verify-admin", {
+      const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: authData.user.id }),
+        body: JSON.stringify({ username, password }),
       });
 
-      if (res.ok) {
-        // 立即跳转
-        window.location.replace("/admin");
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Login failed");
+        setLoading(false);
         return;
-      } else {
-        await supabase.auth.signOut();
-        setError("You are not an administrator");
       }
+
+      // 登录成功，跳转到管理后台
+      router.push("/admin");
     } catch (err) {
-      console.error("Verify admin error:", err);
-      setError("Failed to verify admin status");
+      console.error("Login error:", err);
+      setError("Failed to connect to server");
     }
 
     setLoading(false);
@@ -77,19 +57,19 @@ export default function AdminSignInPage() {
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label
-            htmlFor="email"
+            htmlFor="username"
             className="mb-1.5 block text-xs font-medium tracking-[0.08em] text-gray-500 uppercase"
           >
-            Email
+            Username
           </label>
           <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
             required
             className="w-full border border-gray-300 px-3 py-2.5 text-sm"
-            placeholder="you@example.com"
+            placeholder="Enter username"
           />
         </div>
 
@@ -108,7 +88,7 @@ export default function AdminSignInPage() {
             required
             minLength={6}
             className="w-full border border-gray-300 px-3 py-2.5 text-sm"
-            placeholder="At least 6 characters"
+            placeholder="Enter password"
           />
         </div>
 

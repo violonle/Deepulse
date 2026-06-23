@@ -6,15 +6,17 @@ import { matchesWatchlistSignal } from "@/lib/alerts";
 // ---------------------------------------------------------------------------
 
 describe("matchesWatchlistSignal", () => {
-  const baseSignal = {
+  type SignalInput = Parameters<typeof matchesWatchlistSignal>[1];
+
+  const baseSignal: SignalInput = {
     id: "sig-1",
-    tags: ["ai", "openai", "gpt-5"] as unknown,
+    tags: ["ai", "openai", "gpt-5"],
     entities: {
       companies: ["OpenAI"],
       people: ["Sam Altman"],
       technologies: ["LLM"],
       countries: ["USA"],
-    } as unknown,
+    },
     summary: "OpenAI released GPT-5 with improved reasoning.",
     article: { title: "OpenAI Launches GPT-5" },
   };
@@ -32,7 +34,7 @@ describe("matchesWatchlistSignal", () => {
   it("matches a company watchlist via title fallback", () => {
     const signal = {
       ...baseSignal,
-      entities: { companies: [], people: [], technologies: [], countries: [] } as unknown,
+      entities: { companies: [], people: [], technologies: [], countries: [] },
     };
     expect(matchesWatchlistSignal({ type: "company", keyword: "openai" }, signal)).toBe(true);
   });
@@ -40,7 +42,7 @@ describe("matchesWatchlistSignal", () => {
   it("matches a company watchlist via summary fallback", () => {
     const signal = {
       ...baseSignal,
-      entities: { companies: [] } as unknown,
+      entities: { companies: [] },
       article: { title: "Major AI Breakthrough" },
     };
     expect(matchesWatchlistSignal({ type: "company", keyword: "openai" }, signal)).toBe(true); // "OpenAI" appears in summary
@@ -49,7 +51,7 @@ describe("matchesWatchlistSignal", () => {
   it("does not match when company is absent from entities, title, and summary", () => {
     const signal = {
       ...baseSignal,
-      entities: { companies: ["Google"], people: [], technologies: [], countries: [] } as unknown,
+      entities: { companies: ["Google"], people: [], technologies: [], countries: [] },
       summary: "Google announced new features for Gemini.",
       article: { title: "Google Gemini Update" },
     };
@@ -100,7 +102,7 @@ describe("matchesWatchlistSignal", () => {
   it("returns false when tags is not a string array", () => {
     const signal = {
       ...baseSignal,
-      tags: 42 as unknown,
+      tags: 42,
       entities: null,
       summary: "No match here",
       article: { title: "Unrelated story" },
@@ -109,10 +111,10 @@ describe("matchesWatchlistSignal", () => {
   });
 
   it("returns false when no fields match at all", () => {
-    const signal = {
+    const signal: SignalInput = {
       id: "sig-x",
-      tags: ["ev", "battery"] as unknown,
-      entities: { companies: ["Tesla"], people: [], technologies: [], countries: [] } as unknown,
+      tags: ["ev", "battery"],
+      entities: { companies: ["Tesla"], people: [], technologies: [], countries: [] },
       summary: "Tesla announced new battery tech.",
       article: { title: "Tesla Battery Breakthrough" },
     };

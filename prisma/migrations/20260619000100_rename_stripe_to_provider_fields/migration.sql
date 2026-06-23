@@ -2,14 +2,45 @@
 -- PostgreSQL ALTER TABLE RENAME COLUMN automatically renames indexes and constraints.
 
 -- users.stripeCustomerId → paymentCustomerId
-ALTER TABLE "users" RENAME COLUMN "stripeCustomerId" TO "paymentCustomerId";
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'stripeCustomerId'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'users' AND column_name = 'paymentCustomerId'
+  ) THEN
+    ALTER TABLE "users" RENAME COLUMN "stripeCustomerId" TO "paymentCustomerId";
+  END IF;
+END $$;
 
 -- user_subscriptions.stripeSubscriptionId → providerSubscriptionId
-ALTER TABLE "user_subscriptions" RENAME COLUMN "stripeSubscriptionId" TO "providerSubscriptionId";
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'user_subscriptions' AND column_name = 'stripeSubscriptionId'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'user_subscriptions' AND column_name = 'providerSubscriptionId'
+  ) THEN
+    ALTER TABLE "user_subscriptions" RENAME COLUMN "stripeSubscriptionId" TO "providerSubscriptionId";
+  END IF;
+END $$;
 
 -- user_subscriptions.stripePriceId → providerPriceId
-ALTER TABLE "user_subscriptions" RENAME COLUMN "stripePriceId" TO "providerPriceId";
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'user_subscriptions' AND column_name = 'stripePriceId'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'user_subscriptions' AND column_name = 'providerPriceId'
+  ) THEN
+    ALTER TABLE "user_subscriptions" RENAME COLUMN "stripePriceId" TO "providerPriceId";
+  END IF;
+END $$;
 
--- Drop unused Stripe config columns from payment_configs
-ALTER TABLE "payment_configs" DROP COLUMN IF EXISTS "stripeSecretKey";
-ALTER TABLE "payment_configs" DROP COLUMN IF EXISTS "stripeWebhookSecret";
+-- Keep legacy Stripe config columns if present to avoid destructive production data loss.

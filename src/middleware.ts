@@ -1,10 +1,29 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { getRateLimit } from "@/lib/rate-limit";
 
 export async function middleware(request: NextRequest) {
   const { nextUrl, cookies } = request;
 
+  // Rate limiting for API routes (check only, actual limiting in API routes)
+  if (nextUrl.pathname.startsWith("/api/")) {
+    const limit = getRateLimit(nextUrl.pathname);
+    const now = Math.floor(Date.now() / 1000);
+
+    // Add rate limit headers indicating this route supports rate limiting
+    // Actual rate limiting happens server-side in each API route
+    const response = await handleRequest(request, nextUrl, cookies);
+    response.headers.set("X-RateLimit-Limit", String(limit));
+    response.headers.set("X-RateLimit-Remaining", "unknown");
+    response.headers.set("X-RateLimit-Reset", String(now + 60));
+    return response;
+  }
+
+  return handleRequest(request, nextUrl, cookies);
+}
+
+async function handleRequest(request: NextRequest, nextUrl: URL, cookies: any) {
   // 先更新会话
   const response = await updateSession(request);
 
@@ -51,5 +70,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/api/:path*", "/admin/:path*"],
 };
