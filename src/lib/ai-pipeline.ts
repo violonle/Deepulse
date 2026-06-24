@@ -1,4 +1,5 @@
-import { getAIClient, getDefaultModel } from "@/lib/ai-provider";
+import type OpenAI from "openai";
+import { getAIClient, getDefaultModel, getDefaultProvider, getProvider } from "@/lib/ai-provider";
 
 export interface AIAnalysisResult {
   category: string;
@@ -122,20 +123,27 @@ async function callAI(
   sourceName: string,
   url: string,
   content?: string,
-  providerId?: string
+  providerId?: string,
+  options: { jsonMode?: boolean } = {}
 ): Promise<{ result: AIAnalysisResult; inputTokens: number; outputTokens: number }> {
   const client = await getAIClient(providerId);
 
-  const response = await client.chat.completions.create({
+  const request: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming = {
     model,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: buildUserPrompt(title, sourceName, url, content) },
     ],
-    response_format: { type: "json_object" },
     temperature: 0.3,
     max_tokens: 1500,
-  });
+    stream: false,
+  };
+
+  if (options.jsonMode !== false) {
+    request.response_format = { type: "json_object" };
+  }
+
+  const response = await client.chat.completions.create(request);
 
   const message = response.choices[0]?.message?.content;
   if (!message) throw new Error("Empty response from AI");
@@ -164,10 +172,12 @@ export async function analyzeArticle(
   inputTokens: number;
   outputTokens: number;
 }> {
+  const provider = providerId ? await getProvider(providerId) : await getDefaultProvider();
+
   // 获取默认模型
   let model = await getDefaultModel(providerId);
   if (!model) {
-    model = "gpt-4o-mini"; // 回退模型
+    model = provider?.defaultModel || "gpt-4o-mini"; // 回退模型
   }
 
   try {
@@ -182,6 +192,20 @@ export async function analyzeArticle(
     return { result, modelUsed: model, inputTokens, outputTokens };
   } catch (primaryError) {
     console.error("[AI] Primary model failed, trying fallback:", primaryError);
+
+    if (provider && provider.type !== "openai" && provider.type !== "azure_openai") {
+      const { result, inputTokens, outputTokens } = await callAI(
+        model,
+        title,
+        sourceName,
+        url,
+        content,
+        providerId,
+        { jsonMode: false }
+      );
+      return { result, modelUsed: `${model}-plain-json`, inputTokens, outputTokens };
+    }
+
     // 尝试回退模型
     const fallbackModel = model.includes("gpt-4") ? "gpt-4o-mini" : "gpt-4o";
     const { result, inputTokens, outputTokens } = await callAI(

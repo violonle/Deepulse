@@ -135,19 +135,24 @@ export async function getProviderModels(providerId: string) {
  */
 export async function getDefaultModel(providerId?: string): Promise<string | null> {
   let targetProviderId = providerId;
+  let providerDefaultModel: string | null = null;
 
   if (!targetProviderId) {
     const provider = await getDefaultProvider();
     targetProviderId = provider?.id || undefined;
+    providerDefaultModel = provider?.defaultModel || null;
+  } else {
+    const provider = await getProvider(targetProviderId);
+    providerDefaultModel = provider?.defaultModel || null;
   }
 
-  if (!targetProviderId) return null;
+  if (!targetProviderId) return providerDefaultModel;
 
   const model = await prisma.aIModel.findFirst({
     where: { providerId: targetProviderId, isDefault: true },
   });
 
-  return model?.modelId || null;
+  return model?.modelId || providerDefaultModel;
 }
 
 /**
