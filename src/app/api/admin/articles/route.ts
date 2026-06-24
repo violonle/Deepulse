@@ -14,7 +14,10 @@ export async function GET(request: Request) {
         status === "pending" || status === "processed" || status === "failed"
           ? { status }
           : undefined,
-      include: { source: { select: { name: true } } },
+      include: {
+        source: { select: { name: true } },
+        signal: { select: { id: true, status: true, overallScore: true, category: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 200,
     });

@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Clock, RefreshCcw, Trash2 } from "lucide-react";
+import { Clock, RefreshCcw, Trash2, Check, X } from "lucide-react";
+
+interface SignalInfo {
+  id: string;
+  status: "draft" | "pending_review" | "published" | "archived";
+  overallScore: number;
+  category: string;
+}
 
 interface ArticleRow {
   id: string;
@@ -11,9 +18,18 @@ interface ArticleRow {
   errorMessage?: string | null;
   createdAt: string;
   source?: { name?: string | null };
+  signal?: SignalInfo | null;
 }
 
 const filters = ["all", "pending", "processed", "failed"] as const;
+
+// Signal status to Chinese mapping
+const statusLabels: Record<string, { label: string; color: string }> = {
+  draft: { label: "隐藏", color: "text-gray-500" },
+  pending_review: { label: "待审核", color: "text-yellow-600" },
+  published: { label: "已发布", color: "text-green-600" },
+  archived: { label: "已淘汰", color: "text-red-500" },
+};
 
 export default function AdminArticles() {
   const [articles, setArticles] = useState<ArticleRow[]>([]);
@@ -47,6 +63,35 @@ export default function AdminArticles() {
     if (!confirm("Delete this article and generated signal?")) return;
     const res = await fetch(`/api/admin/articles?id=${id}`, { method: "DELETE" });
     if (res.ok) setArticles((items) => items.filter((item) => item.id !== id));
+  }
+
+  // 发布信号
+  async function publishSignal(signalId: string) {
+    const res = await fetch(`/api/admin/signals/${signalId}/publish`, { method: "POST" });
+    if (res.ok) {
+      setArticles((items) =>
+        items.map((item) =>
+          item.signal?.id === signalId
+            ? { ...item, signal: { ...item.signal!, status: "published" } }
+            : item
+        )
+      );
+    }
+  }
+
+  // 淘汰信号
+  async function rejectSignal(signalId: string) {
+    if (!confirm("Reject this signal? It will be hidden from the feed.")) return;
+    const res = await fetch(`/api/admin/signals/${signalId}/reject`, { method: "POST" });
+    if (res.ok) {
+      setArticles((items) =>
+        items.map((item) =>
+          item.signal?.id === signalId
+            ? { ...item, signal: { ...item.signal!, status: "archived" } }
+            : item
+        )
+      );
+    }
   }
 
   return (
@@ -85,49 +130,91 @@ export default function AdminArticles() {
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
-            {articles.map((article) => (
-              <div
-                key={article.id}
-                className="grid gap-4 px-5 py-4 lg:grid-cols-[1fr_120px_100px_220px] lg:items-center"
-              >
-                <div className="min-w-0">
-                  <a
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="line-clamp-1 font-medium hover:text-[var(--link)]"
-                  >
-                    {article.title}
-                  </a>
-                  <div className="mt-1 text-xs text-[var(--muted)]">
-                    {article.source?.name || "-"} ·{" "}
-                    {new Date(article.createdAt).toLocaleDateString()}
+            {articles.map((article) => {
+              const signalStatus = article.signal?.status;
+              const statusInfo = statusLabels[signalStatus || "draft"] || statusLabels.draft;
+              return (
+                <div
+                  key={article.id}
+                  className="grid gap-3 px-5 py-4 lg:grid-cols-[1.5fr_100px_80px_100px_100px] lg:items-center"
+                >
+                  <div className="min-w-0">
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="line-clamp-1 font-medium hover:text-[var(--link)]"
+                    >
+                      {article.title}
+                    </a>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                      <span>{article.source?.name || "-"}</span>
+                      <span>·</span>
+                      <span>{new Date(article.createdAt).toLocaleDateString()}</span>
+                      {article.signal && (
+                        <>
+                          <span>·</span>
+                          <span className="font-mono">
+                            分值: {Math.round(article.signal.overallScore)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {article.errorMessage && (
+                      <div className="mt-1 text-xs text-red-500">{article.errorMessage}</div>
+                    )}
                   </div>
-                  {article.errorMessage && (
-                    <div className="mt-1 text-xs text-red-500">{article.errorMessage}</div>
-                  )}
+                  <span className="text-sm text-[var(--muted)] capitalize">{article.status}</span>
+                  {/* Signal 状态 */}
+                  <span className={`text-sm font-medium ${statusInfo.color}`}>
+                    {article.signal ? statusInfo.label : "-"}
+                  </span>
+                  {/* 操作按钮 */}
+                  <div className="flex gap-1">
+                    {article.signal && article.signal.status !== "published" && (
+                      <button
+                        type="button"
+                        onClick={() => publishSignal(article.signal!.id)}
+                        className="inline-flex items-center gap-1 rounded p-1 text-green-600 hover:bg-green-50"
+                        title="发布"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                    )}
+                    {article.signal && article.signal.status !== "archived" && (
+                      <button
+                        type="button"
+                        onClick={() => rejectSignal(article.signal!.id)}
+                        className="inline-flex items-center gap-1 rounded p-1 text-red-500 hover:bg-red-50"
+                        title="淘汰"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAction(article.id, article.status === "failed" ? "retry" : "reprocess")
+                      }
+                      className="inline-flex items-center gap-1 text-sm text-[var(--accent)]"
+                      title="重新处理"
+                    >
+                      <RefreshCcw className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteArticle(article.id)}
+                      className="inline-flex items-center gap-1 text-sm text-red-500"
+                      title="删除"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <span className="text-sm text-[var(--muted)] capitalize">{article.status}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runAction(article.id, article.status === "failed" ? "retry" : "reprocess")
-                  }
-                  className="inline-flex items-center gap-1 text-sm text-[var(--accent)]"
-                >
-                  <RefreshCcw className="h-4 w-4" />
-                  {article.status === "failed" ? "Retry" : "Reprocess"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteArticle(article.id)}
-                  className="inline-flex items-center gap-1 text-sm text-red-500"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Delete
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

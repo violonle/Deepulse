@@ -57,6 +57,7 @@ export async function getHomepageFeed(limit = 50) {
   if (cached) return JSON.parse(cached);
 
   const signals = await prisma.signal.findMany({
+    where: { status: "published" },
     select: feedSelect,
     orderBy: { overallScore: "desc" },
     take: limit,
@@ -72,6 +73,7 @@ export async function getLatestFeed(limit = 50) {
   if (cached) return JSON.parse(cached);
 
   const signals = await prisma.signal.findMany({
+    where: { status: "published" },
     select: feedSelect,
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -87,6 +89,7 @@ export async function getTrendingFeed(limit = 50) {
   if (cached) return JSON.parse(cached);
 
   const signals = await prisma.signal.findMany({
+    where: { status: "published" },
     select: feedSelect,
     orderBy: [{ trendScore: "desc" }, { createdAt: "desc" }],
     take: limit,
@@ -103,7 +106,7 @@ export async function getCategoryFeed(category: string, limit = 50) {
 
   const signals = await prisma.signal.findMany({
     select: feedSelect,
-    where: { category: category as never },
+    where: { category: category as never, status: "published" },
     orderBy: { overallScore: "desc" },
     take: limit,
   });

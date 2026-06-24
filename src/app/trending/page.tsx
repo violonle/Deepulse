@@ -27,6 +27,7 @@ async function getTrendingSignals() {
   if (cached) return cached;
 
   const result = (await prisma.signal.findMany({
+    where: { status: "published" },
     select: {
       id: true,
       slug: true,

@@ -27,6 +27,13 @@ enum SignalCategory {
   space
 }
 
+enum SignalStatus {
+  draft
+  pending_review
+  published
+  archived
+}
+
 enum UserPlan {
   free
   premium
@@ -207,6 +214,9 @@ model Signal {
   recencyScore    Float
   discussionScore Float          @default(0)
   overallScore    Float
+  status          SignalStatus    @default(draft)
+  reviewedAt      DateTime?
+  reviewedBy      String?
   viewCount       Int            @default(0)
   createdAt       DateTime       @default(now())
 

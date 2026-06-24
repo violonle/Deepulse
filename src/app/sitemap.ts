@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [signals, topics, trends] = await Promise.all([
     prisma.signal.findMany({
+      where: { status: "published" },
       select: { slug: true, createdAt: true },
       orderBy: { createdAt: "desc" },
       take: 50000,

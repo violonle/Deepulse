@@ -65,8 +65,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const signal = await prisma.signal.findUnique({
-    where: { slug },
+  const signal = await prisma.signal.findFirst({
+    where: { slug, status: "published" },
     select: {
       slug: true,
       summary: true,
@@ -105,8 +105,8 @@ async function getSignalBySlug(slug: string) {
   const cached = await cacheGet<SignalWithArticle>(cacheKey);
   if (cached) return cached;
 
-  const result = await prisma.signal.findUnique({
-    where: { slug },
+  const result = await prisma.signal.findFirst({
+    where: { slug, status: "published" },
     select: {
       id: true,
       slug: true,
@@ -151,6 +151,7 @@ async function getRelatedSignals(category: string, signalId: string) {
     where: {
       category: category as never,
       id: { not: signalId },
+      status: "published",
     },
     select: {
       id: true,

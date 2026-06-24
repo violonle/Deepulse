@@ -73,6 +73,7 @@ async function getDefaultSignals(): Promise<SignalData[]> {
   if (cached) return cached;
 
   const result = await prisma.signal.findMany({
+    where: { status: "published" },
     select: signalSelect,
     orderBy: { overallScore: "desc" },
     take: 30,
@@ -101,6 +102,7 @@ async function getPersonalizedSignals(userId: string): Promise<SignalData[]> {
   );
 
   const signals = await prisma.signal.findMany({
+    where: { status: "published" },
     select: signalSelect,
     orderBy: { overallScore: "desc" },
     take: 200,
@@ -132,6 +134,7 @@ async function getLatestSignals(): Promise<SignalData[]> {
   if (cached) return cached;
 
   const result = await prisma.signal.findMany({
+    where: { status: "published" },
     select: signalSelect,
     orderBy: { createdAt: "desc" },
     take: 10,

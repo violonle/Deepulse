@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const signals = await prisma.signal.findMany({
+    where: { status: "published" },
     select: {
       slug: true,
       summary: true,

@@ -69,6 +69,7 @@ async function getTopicBySlug(slug: string) {
     where: { slug },
     include: {
       topicSignals: {
+        where: { signal: { status: "published" } },
         select: {
           signal: {
             select: {

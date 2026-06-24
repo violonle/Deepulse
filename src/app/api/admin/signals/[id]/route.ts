@@ -11,13 +11,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   try {
     const data = await request.json();
 
+    const updateData: Record<string, unknown> = {};
+
+    // 分类更新
+    if (data.category) updateData.category = data.category;
+    // 标签更新
+    if (data.tags) updateData.tags = data.tags;
+    // whyItMatters 更新
+    if (data.whyItMatters) updateData.whyItMatters = data.whyItMatters;
+    // 状态更新
+    if (data.status) {
+      updateData.status = data.status;
+      updateData.reviewedAt = new Date();
+    }
+
     const signal = await prisma.signal.update({
       where: { id },
-      data: {
-        ...(data.category && { category: data.category }),
-        ...(data.tags && { tags: data.tags }),
-        ...(data.whyItMatters && { whyItMatters: data.whyItMatters }),
-      },
+      data: updateData,
     });
 
     return NextResponse.json({ signal });

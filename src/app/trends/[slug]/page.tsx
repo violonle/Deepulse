@@ -82,6 +82,7 @@ async function getTrendBySlug(slug: string) {
     where: { slug },
     include: {
       trendSignals: {
+        where: { signal: { status: "published" } },
         select: {
           signal: {
             select: {

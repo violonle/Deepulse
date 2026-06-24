@@ -49,7 +49,7 @@ export async function searchSignals(filters: SearchFilters) {
   const cached = await redis.get(cacheKey);
   if (cached) return JSON.parse(cached);
 
-  const prismaWhere: Prisma.SignalWhereInput = {};
+  const prismaWhere: Prisma.SignalWhereInput = { status: "published" };
   if (trimmedQuery.length > 0) {
     prismaWhere.OR = [
       { summary: { contains: trimmedQuery, mode: "insensitive" } },

@@ -5,8 +5,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
 
   try {
-    const signal = await prisma.signal.findUnique({
-      where: { slug },
+    const signal = await prisma.signal.findFirst({
+      where: { slug, status: "published" },
       select: {
         id: true,
         slug: true,

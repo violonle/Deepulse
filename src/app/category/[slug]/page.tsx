@@ -62,7 +62,7 @@ async function getCategorySignals(slug: string) {
   if (cached) return cached;
 
   const result = (await prisma.signal.findMany({
-    where: { category: slug as never },
+    where: { category: slug as never, status: "published" },
     select: {
       id: true,
       slug: true,
