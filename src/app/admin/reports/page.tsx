@@ -19,6 +19,13 @@ interface TrendOption {
   name: string;
 }
 
+const periodLabels: Record<string, string> = {
+  seven_days: "7 天",
+  thirty_days: "30 天",
+  ninety_days: "90 天",
+  one_eighty_days: "180 天",
+};
+
 export default function AdminReportsPage() {
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [trends, setTrends] = useState<TrendOption[]>([]);
@@ -61,7 +68,7 @@ export default function AdminReportsPage() {
   }
 
   async function deleteReport(id: string) {
-    if (!confirm("Delete this trend report?")) return;
+    if (!confirm("确定删除这份趋势报告吗？")) return;
     const res = await fetch(`/api/admin/reports?id=${id}`, { method: "DELETE" });
     if (res.ok) setReports((current) => current.filter((report) => report.id !== id));
   }
@@ -79,10 +86,10 @@ export default function AdminReportsPage() {
       });
       const data = await res.json();
       if (res.ok) {
-        setMessage(`Generated report for ${data.report.trendName}.`);
+        setMessage(`已为 ${data.report.trendName} 生成报告。`);
         await fetchReports();
       } else {
-        setMessage(data.error || "Report generation failed.");
+        setMessage(data.error || "报告生成失败。");
       }
     } finally {
       setGenerating(false);
@@ -92,10 +99,8 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Trend Reports</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Edit or delete imported/generated trend reports.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight">趋势报告</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">编辑或删除导入/生成的趋势报告。</p>
       </div>
 
       <form
@@ -107,7 +112,7 @@ export default function AdminReportsPage() {
           onChange={(event) => setGenerateTrendId(event.target.value)}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">Select trend</option>
+          <option value="">选择趋势</option>
           {trends.map((trend) => (
             <option key={trend.id} value={trend.id}>
               {trend.name}
@@ -119,16 +124,17 @@ export default function AdminReportsPage() {
           onChange={(event) => setGeneratePeriod(event.target.value)}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="seven_days">7 days</option>
-          <option value="thirty_days">30 days</option>
-          <option value="ninety_days">90 days</option>
-          <option value="one_eighty_days">180 days</option>
+          {Object.entries(periodLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <button
           disabled={generating || !generateTrendId}
           className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)] disabled:opacity-50"
         >
-          {generating ? "Generating" : "Generate Report"}
+          {generating ? "生成中" : "生成报告"}
         </button>
       </form>
 
@@ -141,11 +147,12 @@ export default function AdminReportsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">All periods</option>
-          <option value="seven_days">7 days</option>
-          <option value="thirty_days">30 days</option>
-          <option value="ninety_days">90 days</option>
-          <option value="one_eighty_days">180 days</option>
+          <option value="">全部周期</option>
+          {Object.entries(periodLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <select
           value={trendId}
@@ -155,7 +162,7 @@ export default function AdminReportsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">All trends</option>
+          <option value="">全部趋势</option>
           {trends.map((trend) => (
             <option key={trend.id} value={trend.id}>
               {trend.name}
@@ -168,7 +175,7 @@ export default function AdminReportsPage() {
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {reports.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">No reports found.</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">暂无趋势报告。</div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {reports.map((report) => (
@@ -182,13 +189,13 @@ export default function AdminReportsPage() {
                     {new Date(report.createdAt).toLocaleDateString()}
                   </div>
                 </div>
-                <div className="text-sm text-[var(--muted)] uppercase">{report.period}</div>
+                <div className="text-sm text-[var(--muted)]">
+                  {periodLabels[report.period] || report.period}
+                </div>
                 <div className="text-sm text-[var(--muted)]">
                   <p className="line-clamp-2">{report.summary}</p>
                   <div className="mt-1 text-xs">
-                    {report.trendScore
-                      ? `${Math.round(report.trendScore)} trend score`
-                      : "No score"}
+                    {report.trendScore ? `趋势分 ${Math.round(report.trendScore)}` : "暂无评分"}
                     {Array.isArray(report.keyCompanies) && report.keyCompanies.length > 0
                       ? ` · ${report.keyCompanies.slice(0, 3).join(", ")}`
                       : ""}
@@ -196,10 +203,10 @@ export default function AdminReportsPage() {
                 </div>
                 <div className="flex gap-3 text-sm">
                   <button onClick={() => setEditing(report)} className="text-[var(--accent)]">
-                    Edit
+                    编辑
                   </button>
                   <button onClick={() => deleteReport(report.id)} className="text-red-500">
-                    Delete
+                    删除
                   </button>
                 </div>
               </div>
@@ -214,34 +221,35 @@ export default function AdminReportsPage() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Previous
+          上一页
         </button>
         <span>
-          Page {page} / {totalPages}
+          第 {page} / {totalPages} 页
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Next
+          下一页
         </button>
       </div>
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-2xl rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
-            <h2 className="text-lg font-semibold">Edit Report</h2>
+            <h2 className="text-lg font-semibold">编辑报告</h2>
             <div className="mt-4 space-y-3">
               <select
                 value={editing.period}
                 onChange={(e) => setEditing({ ...editing, period: e.target.value })}
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm"
               >
-                <option value="seven_days">7 days</option>
-                <option value="thirty_days">30 days</option>
-                <option value="ninety_days">90 days</option>
-                <option value="one_eighty_days">180 days</option>
+                {Object.entries(periodLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
               <textarea
                 value={editing.summary}
@@ -253,7 +261,7 @@ export default function AdminReportsPage() {
                 value={editing.futureOutlook || ""}
                 onChange={(e) => setEditing({ ...editing, futureOutlook: e.target.value })}
                 rows={3}
-                placeholder="Future outlook"
+                placeholder="未来展望"
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm"
               />
             </div>
@@ -262,13 +270,13 @@ export default function AdminReportsPage() {
                 onClick={() => setEditing(null)}
                 className="rounded-md border border-[var(--border)] px-4 py-2 text-sm"
               >
-                Cancel
+                取消
               </button>
               <button
                 onClick={saveReport}
                 className="rounded-md bg-[var(--foreground)] px-4 py-2 text-sm text-[var(--background)]"
               >
-                Save
+                保存
               </button>
             </div>
           </div>

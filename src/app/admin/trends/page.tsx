@@ -15,6 +15,7 @@ const translations = {
     "trends.actions": "Actions",
     "trends.delete": "Delete",
     "trends.noTrends": "No trends found",
+    searchPlaceholder: "Search trends",
   },
   zh: {
     "trends.title": "趋势管理",
@@ -27,6 +28,7 @@ const translations = {
     "trends.actions": "操作",
     "trends.delete": "删除",
     "trends.noTrends": "暂无趋势",
+    searchPlaceholder: "搜索趋势",
   },
 };
 
@@ -221,7 +223,7 @@ export default function AdminTrends() {
                   <button
                     onClick={() => handleEdit(trend)}
                     className="rounded p-1 text-[var(--muted)] hover:text-[var(--accent)]"
-                    title="Edit"
+                    title={locale === "zh" ? "编辑" : "Edit"}
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>

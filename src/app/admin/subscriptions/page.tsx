@@ -50,6 +50,15 @@ const planConfig = {
   },
 };
 
+const subscriptionStatusLabels: Record<string, { en: string; zh: string }> = {
+  free: { en: "Free", zh: "免费" },
+  active: { en: "Active", zh: "有效" },
+  trialing: { en: "Trialing", zh: "试用中" },
+  canceled: { en: "Canceled", zh: "已取消" },
+  past_due: { en: "Past due", zh: "逾期" },
+  unpaid: { en: "Unpaid", zh: "未支付" },
+};
+
 type Locale = "en" | "zh";
 
 interface SubscriptionRow {
@@ -154,8 +163,8 @@ export default function AdminSubscriptions() {
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
           <option value="">{locale === "zh" ? "全部套餐" : "All plans"}</option>
-          <option value="free">Free</option>
-          <option value="premium">Premium</option>
+          <option value="free">{locale === "zh" ? "免费" : "Free"}</option>
+          <option value="premium">{locale === "zh" ? "高级版" : "Premium"}</option>
         </select>
         <button className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)]">
           {locale === "zh" ? "搜索" : "Search"}
@@ -202,7 +211,11 @@ export default function AdminSubscriptions() {
                   </div>
                   <div className="col-span-2">
                     <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
-                      {latest?.status || (sub.plan === "free" ? "free" : "active")}
+                      {(() => {
+                        const status = latest?.status || (sub.plan === "free" ? "free" : "active");
+                        const label = subscriptionStatusLabels[status];
+                        return label ? (locale === "zh" ? label.zh : label.en) : status;
+                      })()}
                     </span>
                   </div>
                   <div className="col-span-2 text-sm text-[var(--muted)]">
@@ -223,7 +236,13 @@ export default function AdminSubscriptions() {
                       onClick={() => updatePlan(sub.id, sub.plan === "free" ? "premium" : "free")}
                       className="text-xs text-[var(--link)]"
                     >
-                      {sub.plan === "free" ? "Make Premium" : "Set Free"}
+                      {sub.plan === "free"
+                        ? locale === "zh"
+                          ? "升级高级版"
+                          : "Make Premium"
+                        : locale === "zh"
+                          ? "设为免费"
+                          : "Set Free"}
                     </button>
                   </div>
                 </div>
@@ -239,17 +258,17 @@ export default function AdminSubscriptions() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Previous
+          {locale === "zh" ? "上一页" : "Previous"}
         </button>
         <span>
-          Page {page} / {totalPages}
+          {locale === "zh" ? `第 ${page} / ${totalPages} 页` : `Page ${page} / ${totalPages}`}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Next
+          {locale === "zh" ? "下一页" : "Next"}
         </button>
       </div>
     </div>

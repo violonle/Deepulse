@@ -25,6 +25,25 @@ interface AlertDeliveryRow {
   report?: { trend: { name: string; slug: string } } | null;
 }
 
+const alertTypeLabels: Record<string, string> = {
+  major_event: "重大事件",
+  momentum_change: "动量变化",
+  report_ready: "报告就绪",
+  trend_spike: "趋势异动",
+  funding: "融资",
+  partnership: "合作",
+  product_launch: "产品发布",
+  regulation: "监管",
+  acquisition: "收购",
+};
+
+const deliveryStatusLabels: Record<string, string> = {
+  pending: "待发送",
+  sent: "已发送",
+  failed: "失败",
+  skipped: "已跳过",
+};
+
 export default function AdminAlertsPage() {
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [deliveries, setDeliveries] = useState<AlertDeliveryRow[]>([]);
@@ -76,11 +95,11 @@ export default function AdminAlertsPage() {
       const data = await res.json();
       if (res.ok) {
         setMessage(
-          `Evaluated ${data.rulesEvaluated || 0} rules, queued ${data.pendingDeliveries || 0} deliveries.`
+          `已评估 ${data.rulesEvaluated || 0} 条规则，新增 ${data.pendingDeliveries || 0} 条待发送提醒。`
         );
         await fetchAlerts();
       } else {
-        setMessage(data.error || "Alert evaluation failed.");
+        setMessage(data.error || "提醒规则评估失败。");
       }
     } finally {
       setBusy("");
@@ -99,11 +118,11 @@ export default function AdminAlertsPage() {
       const data = await res.json();
       if (res.ok) {
         setMessage(
-          `Delivery run complete: ${data.sent || 0} sent, ${data.failed || 0} failed, ${data.skipped || 0} skipped.`
+          `发送完成：已发送 ${data.sent || 0} 条，失败 ${data.failed || 0} 条，跳过 ${data.skipped || 0} 条。`
         );
         await fetchAlerts();
       } else {
-        setMessage(data.error || "Alert delivery failed.");
+        setMessage(data.error || "提醒发送失败。");
       }
     } finally {
       setBusy("");
@@ -111,7 +130,7 @@ export default function AdminAlertsPage() {
   }
 
   async function deleteAlert(id: string) {
-    if (!confirm("Delete this alert rule?")) return;
+    if (!confirm("确定删除这条提醒规则吗？")) return;
     const res = await fetch(`/api/admin/alerts?id=${id}`, { method: "DELETE" });
     if (res.ok) setAlerts((current) => current.filter((item) => item.id !== id));
   }
@@ -119,8 +138,8 @@ export default function AdminAlertsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Alert Rules</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">Manage user watchlist alert rules.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">提醒规则</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">管理用户监控列表的提醒规则。</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -132,9 +151,9 @@ export default function AdminAlertsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">All statuses</option>
-          <option value="true">Enabled</option>
-          <option value="false">Disabled</option>
+          <option value="">全部状态</option>
+          <option value="true">已启用</option>
+          <option value="false">已停用</option>
         </select>
         <select
           value={alertType}
@@ -144,30 +163,26 @@ export default function AdminAlertsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">All alert types</option>
-          <option value="major_event">Major event</option>
-          <option value="momentum_change">Momentum change</option>
-          <option value="report_ready">Report ready</option>
-          <option value="trend_spike">Trend spike</option>
-          <option value="funding">Funding</option>
-          <option value="partnership">Partnership</option>
-          <option value="product_launch">Product launch</option>
-          <option value="regulation">Regulation</option>
-          <option value="acquisition">Acquisition</option>
+          <option value="">全部提醒类型</option>
+          {Object.entries(alertTypeLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <button
           onClick={evaluateAlerts}
           disabled={busy !== ""}
           className="h-10 rounded-md border border-[var(--foreground)] px-4 text-sm disabled:opacity-50"
         >
-          {busy === "evaluate" ? "Evaluating" : "Evaluate"}
+          {busy === "evaluate" ? "评估中" : "评估规则"}
         </button>
         <button
           onClick={deliverAlerts}
           disabled={busy !== ""}
           className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)] disabled:opacity-50"
         >
-          {busy === "deliver" ? "Delivering" : "Deliver Pending"}
+          {busy === "deliver" ? "发送中" : "发送待处理提醒"}
         </button>
       </div>
 
@@ -175,7 +190,7 @@ export default function AdminAlertsPage() {
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {alerts.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">No alert rules found.</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">暂无提醒规则。</div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {alerts.map((alert) => (
@@ -190,9 +205,9 @@ export default function AdminAlertsPage() {
                   </div>
                 </div>
                 <div className="text-sm text-[var(--muted)] uppercase">
-                  {alert.alertType.replaceAll("_", " ")}
+                  {alertTypeLabels[alert.alertType] || alert.alertType}
                   <div className="mt-1 text-xs normal-case">
-                    {alert._count?.deliveries || 0} deliveries
+                    {alert._count?.deliveries || 0} 次发送
                   </div>
                 </div>
                 <button
@@ -201,13 +216,13 @@ export default function AdminAlertsPage() {
                     alert.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  {alert.enabled ? "Enabled" : "Disabled"}
+                  {alert.enabled ? "已启用" : "已停用"}
                 </button>
                 <button
                   onClick={() => deleteAlert(alert.id)}
                   className="text-left text-sm text-red-500"
                 >
-                  Delete
+                  删除
                 </button>
               </div>
             ))}
@@ -221,26 +236,26 @@ export default function AdminAlertsPage() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Previous
+          上一页
         </button>
         <span>
-          Page {page} / {totalPages}
+          第 {page} / {totalPages} 页
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Next
+          下一页
         </button>
       </div>
 
       <section className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         <div className="border-b border-[var(--border)] px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">Recent Deliveries</h2>
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">最近发送记录</h2>
         </div>
         {deliveries.length === 0 ? (
-          <div className="p-8 text-sm text-[var(--muted)]">No alert deliveries yet.</div>
+          <div className="p-8 text-sm text-[var(--muted)]">暂无提醒发送记录。</div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {deliveries.map((delivery) => (
@@ -255,13 +270,16 @@ export default function AdminAlertsPage() {
                       delivery.alertRule.watchlist.keyword}
                   </div>
                   <div className="mt-1 text-xs text-[var(--muted)]">
-                    {delivery.user.email} · {delivery.alertRule.alertType.replaceAll("_", " ")}
+                    {delivery.user.email} ·{" "}
+                    {alertTypeLabels[delivery.alertRule.alertType] || delivery.alertRule.alertType}
                   </div>
                   {delivery.errorMessage && (
                     <div className="mt-1 text-xs text-[var(--risk)]">{delivery.errorMessage}</div>
                   )}
                 </div>
-                <div className="text-[var(--muted)] uppercase">{delivery.status}</div>
+                <div className="text-[var(--muted)]">
+                  {deliveryStatusLabels[delivery.status] || delivery.status}
+                </div>
                 <div className="text-xs text-[var(--muted)]">
                   {new Date(delivery.sentAt || delivery.createdAt).toLocaleString()}
                 </div>

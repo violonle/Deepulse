@@ -13,6 +13,16 @@ const translations = {
     "ads.totalImpressions": "Total Impressions",
     "ads.totalClicks": "Total Clicks",
     "ads.totalRevenue": "Total Revenue",
+    "ads.noAds": "No advertisements yet",
+    "ads.titleField": "Title",
+    "ads.targetUrl": "Target URL",
+    "ads.slot": "Slot",
+    "ads.status": "Status",
+    "ads.impressions": "Impressions",
+    "ads.revenue": "Revenue",
+    "ads.actions": "Actions",
+    "ads.pause": "Pause",
+    "ads.activate": "Activate",
   },
   zh: {
     "ads.title": "广告管理",
@@ -24,6 +34,15 @@ const translations = {
     "ads.totalClicks": "总点击",
     "ads.totalRevenue": "总收入",
     "ads.noAds": "暂无广告",
+    "ads.titleField": "标题",
+    "ads.targetUrl": "目标 URL",
+    "ads.slot": "广告位",
+    "ads.status": "状态",
+    "ads.impressions": "曝光",
+    "ads.revenue": "收入",
+    "ads.actions": "操作",
+    "ads.pause": "暂停",
+    "ads.activate": "启用",
   },
 };
 
@@ -113,7 +132,7 @@ export default function AdminAds() {
   }
 
   async function deleteAd(id: string) {
-    if (!confirm("Delete this advertisement?")) return;
+    if (!confirm(locale === "zh" ? "确定删除这个广告吗？" : "Delete this advertisement?")) return;
     const res = await fetch(`/api/admin/ads/${id}`, { method: "DELETE" });
     if (res.ok) setAds((items) => items.filter((item) => item.id !== id));
   }
@@ -140,7 +159,7 @@ export default function AdminAds() {
         <input
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          placeholder="Title"
+          placeholder={t("ads.titleField")}
           className="rounded border border-[var(--border)] bg-transparent px-3 py-2 text-sm lg:col-span-2"
         />
         <select
@@ -165,7 +184,7 @@ export default function AdminAds() {
         <input
           value={form.targetUrl}
           onChange={(e) => setForm({ ...form, targetUrl: e.target.value })}
-          placeholder="Target URL"
+          placeholder={t("ads.targetUrl")}
           className="rounded border border-[var(--border)] bg-transparent px-3 py-2 text-sm lg:col-span-2"
         />
         <button
@@ -173,7 +192,7 @@ export default function AdminAds() {
           disabled={!form.title}
           className="rounded bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] disabled:opacity-50"
         >
-          Create Ad
+          {t("ads.createNew")}
         </button>
       </form>
 
@@ -235,17 +254,17 @@ export default function AdminAds() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <Megaphone className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">No advertisements yet</p>
+          <p className="text-[var(--muted)]">{t("ads.noAds")}</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
           <div className="grid grid-cols-12 border-b border-[var(--border)] bg-[var(--muted-soft)] px-6 py-3 text-xs font-medium tracking-wider text-[var(--muted)] uppercase">
-            <div className="col-span-4">Title</div>
-            <div className="col-span-2">Slot</div>
-            <div className="col-span-2">Status</div>
-            <div className="col-span-2">Impressions</div>
-            <div className="col-span-1">Revenue</div>
-            <div className="col-span-1">Actions</div>
+            <div className="col-span-4">{t("ads.titleField")}</div>
+            <div className="col-span-2">{t("ads.slot")}</div>
+            <div className="col-span-2">{t("ads.status")}</div>
+            <div className="col-span-2">{t("ads.impressions")}</div>
+            <div className="col-span-1">{t("ads.revenue")}</div>
+            <div className="col-span-1">{t("ads.actions")}</div>
           </div>
           <div className="divide-y divide-[var(--border)]">
             {ads.map((ad) => (
@@ -264,7 +283,11 @@ export default function AdminAds() {
                         : "bg-gray-100 text-gray-600"
                     }`}
                   >
-                    {ad.status}
+                    {ad.status === "active"
+                      ? t("ads.active")
+                      : ad.status === "paused"
+                        ? "暂停"
+                        : "草稿"}
                   </span>
                 </div>
                 <div className="col-span-2">{ad.impressions.toLocaleString()}</div>
@@ -277,7 +300,7 @@ export default function AdminAds() {
                     }
                     className="text-xs text-[var(--accent)]"
                   >
-                    {ad.status === "active" ? "Pause" : "Activate"}
+                    {ad.status === "active" ? t("ads.pause") : t("ads.activate")}
                   </button>
                   <button type="button" onClick={() => deleteAd(ad.id)} className="text-red-500">
                     <Trash2 className="h-4 w-4" />

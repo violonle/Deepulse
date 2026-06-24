@@ -118,13 +118,15 @@ export default function AdminDashboard() {
         {authError ? (
           <>
             <AlertTriangle className="h-10 w-10 text-red-500" />
-            <p className="text-lg font-medium text-red-600">Admin access required</p>
+            <p className="text-lg font-medium text-red-600">
+              {locale === "zh" ? "需要管理员权限" : "Admin access required"}
+            </p>
             <p className="text-sm text-[var(--muted)]">
-              Please{" "}
+              {locale === "zh" ? "请使用管理员账号" : "Please"}{" "}
               <a href="/admin-login" className="text-[var(--accent)] hover:underline">
-                log in
+                {locale === "zh" ? "登录" : "log in"}
               </a>{" "}
-              with an admin account to view this page.
+              {locale === "zh" ? "后查看此页面。" : "with an admin account to view this page."}
             </p>
           </>
         ) : (

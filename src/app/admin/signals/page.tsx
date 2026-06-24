@@ -98,7 +98,14 @@ export default function AdminSignals() {
   };
 
   const regenerateSignal = async (id: string) => {
-    if (!confirm("Regenerate this signal from the source article?")) return;
+    if (
+      !confirm(
+        locale === "zh"
+          ? "确定基于源文章重新生成这个信号吗？"
+          : "Regenerate this signal from the source article?"
+      )
+    )
+      return;
     const res = await fetch(`/api/admin/signals/${id}/regenerate`, { method: "POST" });
     if (res.ok) {
       setSignals((items) => items.filter((item) => item.id !== id));
@@ -194,7 +201,7 @@ export default function AdminSignals() {
                   type="button"
                   onClick={() => regenerateSignal(s.id)}
                   className="rounded p-2 text-[var(--muted)] hover:text-[var(--accent)]"
-                  title="Regenerate"
+                  title={locale === "zh" ? "重新生成" : "Regenerate"}
                 >
                   <RefreshCcw className="h-4 w-4" />
                 </button>

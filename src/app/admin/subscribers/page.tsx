@@ -10,6 +10,7 @@ const translations = {
     "subscribers.email": "Email",
     "subscribers.status": "Status",
     "subscribers.subscribedAt": "Subscribed At",
+    "subscribers.actions": "Actions",
     searchPlaceholder: "Search by email...",
   },
   zh: {
@@ -18,11 +19,18 @@ const translations = {
     "subscribers.email": "邮箱",
     "subscribers.status": "状态",
     "subscribers.subscribedAt": "订阅时间",
+    "subscribers.actions": "操作",
     searchPlaceholder: "按邮箱搜索...",
   },
 };
 
 type Locale = "en" | "zh";
+
+const subscriberStatusLabels: Record<string, { en: string; zh: string }> = {
+  active: { en: "Active", zh: "已订阅" },
+  unsubscribed: { en: "Unsubscribed", zh: "已退订" },
+  bounced: { en: "Bounced", zh: "退信" },
+};
 
 interface NewsletterSubscriberRow {
   id: string;
@@ -104,7 +112,7 @@ export default function AdminSubscribers() {
             <div className="col-span-6">{t("subscribers.email")}</div>
             <div className="col-span-3">{t("subscribers.status")}</div>
             <div className="col-span-2">{t("subscribers.subscribedAt")}</div>
-            <div className="col-span-1">Actions</div>
+            <div className="col-span-1">{t("subscribers.actions")}</div>
           </div>
           <div className="divide-y divide-[var(--border)]">
             {subscribers.map((sub) => (
@@ -130,7 +138,11 @@ export default function AdminSubscribers() {
                     ) : (
                       <XCircle className="h-3 w-3" />
                     )}
-                    {sub.status}
+                    {subscriberStatusLabels[sub.status]
+                      ? locale === "zh"
+                        ? subscriberStatusLabels[sub.status].zh
+                        : subscriberStatusLabels[sub.status].en
+                      : sub.status}
                   </button>
                 </div>
                 <div className="col-span-2 text-sm text-[var(--muted)]">

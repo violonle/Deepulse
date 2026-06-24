@@ -14,6 +14,7 @@ const translations = {
     "topics.actions": "Actions",
     "topics.delete": "Delete",
     "topics.noTopics": "No topics found",
+    searchPlaceholder: "Search topics",
   },
   zh: {
     "topics.title": "主题管理",
@@ -25,6 +26,7 @@ const translations = {
     "topics.actions": "操作",
     "topics.delete": "删除",
     "topics.noTopics": "暂无主题",
+    searchPlaceholder: "搜索主题",
   },
 };
 
@@ -194,7 +196,7 @@ export default function AdminTopics() {
                   <button
                     onClick={() => handleEdit(topic)}
                     className="rounded p-1 text-[var(--muted)] hover:text-[var(--accent)]"
-                    title="Edit"
+                    title={locale === "zh" ? "编辑" : "Edit"}
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>

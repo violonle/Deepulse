@@ -23,6 +23,19 @@ interface ArticleRow {
 
 const filters = ["all", "pending", "processed", "failed"] as const;
 
+const filterLabels: Record<(typeof filters)[number], string> = {
+  all: "全部",
+  pending: "待处理",
+  processed: "已处理",
+  failed: "失败",
+};
+
+const articleStatusLabels: Record<ArticleRow["status"], string> = {
+  pending: "待处理",
+  processed: "已处理",
+  failed: "失败",
+};
+
 // Signal status to Chinese mapping
 const statusLabels: Record<string, { label: string; color: string }> = {
   draft: { label: "隐藏", color: "text-gray-500" },
@@ -60,7 +73,7 @@ export default function AdminArticles() {
   }
 
   async function deleteArticle(id: string) {
-    if (!confirm("Delete this article and generated signal?")) return;
+    if (!confirm("确定删除这篇文章及其生成的信号吗？")) return;
     const res = await fetch(`/api/admin/articles?id=${id}`, { method: "DELETE" });
     if (res.ok) setArticles((items) => items.filter((item) => item.id !== id));
   }
@@ -81,7 +94,7 @@ export default function AdminArticles() {
 
   // 淘汰信号
   async function rejectSignal(signalId: string) {
-    if (!confirm("Reject this signal? It will be hidden from the feed.")) return;
+    if (!confirm("确定淘汰这个信号吗？它将从前台信息流中隐藏。")) return;
     const res = await fetch(`/api/admin/signals/${signalId}/reject`, { method: "POST" });
     if (res.ok) {
       setArticles((items) =>
@@ -97,10 +110,8 @@ export default function AdminArticles() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Articles</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Monitor imported articles and processing status.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight">文章管理</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">监控导入文章、处理状态和生成信号。</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -115,18 +126,18 @@ export default function AdminArticles() {
                 : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)]"
             }`}
           >
-            {item}
+            {filterLabels[item]}
           </button>
         ))}
       </div>
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {loading ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">Loading...</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">加载中...</div>
         ) : articles.length === 0 ? (
           <div className="p-12 text-center">
             <Clock className="mx-auto h-6 w-6 text-[var(--accent)]" />
-            <p className="mt-3 text-sm text-[var(--muted)]">No articles found.</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">暂无文章。</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -164,7 +175,9 @@ export default function AdminArticles() {
                       <div className="mt-1 text-xs text-red-500">{article.errorMessage}</div>
                     )}
                   </div>
-                  <span className="text-sm text-[var(--muted)] capitalize">{article.status}</span>
+                  <span className="text-sm text-[var(--muted)]">
+                    {articleStatusLabels[article.status]}
+                  </span>
                   {/* Signal 状态 */}
                   <span className={`text-sm font-medium ${statusInfo.color}`}>
                     {article.signal ? statusInfo.label : "-"}

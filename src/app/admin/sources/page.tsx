@@ -61,7 +61,7 @@ export default function AdminSources() {
   }
 
   async function deleteSource(id: string) {
-    if (!confirm("Delete this source and its articles?")) return;
+    if (!confirm("确定删除这个数据源及其文章吗？")) return;
     const res = await fetch(`/api/admin/sources/${id}`, { method: "DELETE" });
     if (res.ok) setSources((items) => items.filter((item) => item.id !== id));
   }
@@ -69,8 +69,8 @@ export default function AdminSources() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Sources</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">Manage RSS ingestion sources.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">数据源</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">管理 RSS 抓取来源。</p>
       </div>
 
       <form
@@ -80,7 +80,7 @@ export default function AdminSources() {
         <input
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          placeholder="Name"
+          placeholder="名称"
           className="rounded border border-[var(--border)] bg-transparent px-3 py-2 text-sm"
         />
         <input
@@ -92,7 +92,7 @@ export default function AdminSources() {
         <input
           value={form.homepageUrl}
           onChange={(e) => setForm({ ...form, homepageUrl: e.target.value })}
-          placeholder="Homepage URL"
+          placeholder="主页 URL"
           className="rounded border border-[var(--border)] bg-transparent px-3 py-2 text-sm"
         />
         <button
@@ -100,17 +100,17 @@ export default function AdminSources() {
           disabled={saving || !form.name || !form.rssUrl}
           className="rounded bg-[var(--foreground)] px-4 py-2 text-sm font-medium text-[var(--background)] disabled:opacity-50"
         >
-          {saving ? "Saving..." : "Add Source"}
+          {saving ? "保存中..." : "添加数据源"}
         </button>
       </form>
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {loading ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">Loading...</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">加载中...</div>
         ) : sources.length === 0 ? (
           <div className="p-12 text-center">
             <Rss className="mx-auto h-6 w-6 text-[var(--accent)]" />
-            <p className="mt-3 text-sm text-[var(--muted)]">No sources configured yet.</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">暂无数据源配置。</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -125,7 +125,7 @@ export default function AdminSources() {
                 </div>
                 <div className="truncate text-sm text-[var(--muted)]">{source.rssUrl}</div>
                 <div className="text-sm text-[var(--muted)]">
-                  {source._count?.articles || 0} articles
+                  {source._count?.articles || 0} 篇文章
                 </div>
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export default function AdminSources() {
                     source.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  {source.active ? "Active" : "Paused"}
+                  {source.active ? "启用" : "暂停"}
                 </button>
                 <button
                   type="button"
@@ -142,7 +142,7 @@ export default function AdminSources() {
                   className="inline-flex items-center gap-1 text-sm text-red-500 hover:text-red-700"
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete
+                  删除
                 </button>
               </div>
             ))}

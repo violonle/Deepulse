@@ -65,7 +65,7 @@ export default function PaymentConfigPage() {
       setConfig(configData);
       setPrices(pricesData || []);
     } catch {
-      setError("Failed to load data");
+      setError("加载数据失败");
     } finally {
       setLoading(false);
     }
@@ -88,7 +88,7 @@ export default function PaymentConfigPage() {
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to save config");
+      if (!res.ok) throw new Error("保存配置失败");
 
       setFormData({
         ...formData,
@@ -97,7 +97,7 @@ export default function PaymentConfigPage() {
         paddleWebhookSecret: "",
       });
       fetchData();
-      alert("Configuration saved!");
+      alert("配置已保存");
     } catch (err: any) {
       setError(err.message);
     }
@@ -120,7 +120,7 @@ export default function PaymentConfigPage() {
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to save price");
+      if (!res.ok) throw new Error("保存价格失败");
 
       setShowPriceModal(false);
       setEditingPrice(null);
@@ -132,7 +132,7 @@ export default function PaymentConfigPage() {
   };
 
   const handleDeletePrice = async (id: string) => {
-    if (!confirm("Are you sure?")) return;
+    if (!confirm("确定删除这个价格吗？")) return;
 
     try {
       await fetch("/api/admin/payment-config", {
@@ -142,7 +142,7 @@ export default function PaymentConfigPage() {
       });
       fetchData();
     } catch {
-      setError("Failed to delete");
+      setError("删除失败");
     }
   };
 
@@ -158,16 +158,21 @@ export default function PaymentConfigPage() {
   };
 
   const planNames: Record<string, string> = {
-    free: "Free",
-    premium: "Premium ($29/mo or $299/yr)",
-    pro: "Premium (legacy)",
-    intelligence: "Premium (legacy)",
+    free: "免费版",
+    premium: "高级版（$29/月或 $299/年）",
+    pro: "高级版（旧）",
+    intelligence: "高级版（旧）",
+  };
+
+  const intervalNames: Record<string, string> = {
+    month: "月付",
+    year: "年付",
   };
 
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="text-[var(--muted)]">Loading...</div>
+        <div className="text-[var(--muted)]">加载中...</div>
       </div>
     );
   }
@@ -175,15 +180,15 @@ export default function PaymentConfigPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Payment Configuration</h1>
-        <p className="mt-1 text-[var(--muted)]">Configure Paddle payment provider</p>
+        <h1 className="text-2xl font-bold">支付配置</h1>
+        <p className="mt-1 text-[var(--muted)]">配置 Paddle 支付服务商。</p>
       </div>
 
       {error && <div className="mb-4 rounded-lg bg-red-50 p-3 text-red-600">{error}</div>}
 
       {/* Paddle Configuration */}
       <div className="mb-6 rounded-lg border border-[var(--border)] bg-[var(--card)] p-6">
-        <h2 className="mb-4 text-lg font-semibold">Paddle Settings</h2>
+        <h2 className="mb-4 text-lg font-semibold">Paddle 设置</h2>
         <form onSubmit={handleSaveConfig} className="space-y-4">
           <div>
             <label className="flex items-center gap-2">
@@ -192,7 +197,7 @@ export default function PaymentConfigPage() {
                 checked={formData.isActive}
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
               />
-              <span className="font-medium">Enable Paddle</span>
+              <span className="font-medium">启用 Paddle</span>
             </label>
           </div>
 
@@ -205,28 +210,28 @@ export default function PaymentConfigPage() {
               className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
               placeholder={config?.hasWebhookSecret ? "****** (configured)" : "paddle_..."}
             />
-            <p className="mt-1 text-xs text-[var(--muted)]">Use test or live key</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">可使用测试或正式密钥</p>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Paddle Client Token</label>
+            <label className="mb-1 block text-sm font-medium">Paddle 客户端 Token</label>
             <input
               type="text"
               value={formData.paddleClientToken}
               onChange={(e) => setFormData({ ...formData, paddleClientToken: e.target.value })}
               className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
-              placeholder="From Paddle Dashboard"
+              placeholder="来自 Paddle 控制台"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Webhook Secret</label>
+            <label className="mb-1 block text-sm font-medium">Webhook 密钥</label>
             <input
               type="password"
               value={formData.paddleWebhookSecret}
               onChange={(e) => setFormData({ ...formData, paddleWebhookSecret: e.target.value })}
               className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
-              placeholder="From Paddle Webhooks"
+              placeholder="来自 Paddle Webhooks"
             />
           </div>
 
@@ -234,7 +239,7 @@ export default function PaymentConfigPage() {
             type="submit"
             className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white hover:opacity-90"
           >
-            Save Configuration
+            保存配置
           </button>
         </form>
       </div>
@@ -242,7 +247,7 @@ export default function PaymentConfigPage() {
       {/* Prices */}
       <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Pricing Plans</h2>
+          <h2 className="text-lg font-semibold">价格方案</h2>
           <button
             onClick={() => {
               setEditingPrice(null);
@@ -251,14 +256,14 @@ export default function PaymentConfigPage() {
             }}
             className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white hover:opacity-90"
           >
-            Add Price
+            添加价格
           </button>
         </div>
 
         <div className="space-y-2">
           {prices.length === 0 ? (
             <div className="py-8 text-center text-[var(--muted)]">
-              No prices configured. Add prices from Paddle Dashboard and enter them here.
+              暂无价格配置。请先在 Paddle 控制台创建价格，然后在这里录入。
             </div>
           ) : (
             prices.map((price) => (
@@ -269,8 +274,8 @@ export default function PaymentConfigPage() {
                 <div>
                   <div className="font-medium">{planNames[price.plan] || price.plan}</div>
                   <div className="text-sm text-[var(--muted)]">
-                    {price.interval} | {(price.amount / 100).toFixed(2)} {price.currency} | ID:{" "}
-                    {price.providerPriceId}
+                    {intervalNames[price.interval] || price.interval} |{" "}
+                    {(price.amount / 100).toFixed(2)} {price.currency} | ID: {price.providerPriceId}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -279,7 +284,7 @@ export default function PaymentConfigPage() {
                       price.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                     }`}
                   >
-                    {price.isActive ? "Active" : "Inactive"}
+                    {price.isActive ? "启用" : "停用"}
                   </span>
                   <button
                     onClick={() => {
@@ -296,13 +301,13 @@ export default function PaymentConfigPage() {
                     }}
                     className="text-sm text-[var(--accent)] hover:underline"
                   >
-                    Edit
+                    编辑
                   </button>
                   <button
                     onClick={() => handleDeletePrice(price.id)}
                     className="text-sm text-red-600 hover:underline"
                   >
-                    Delete
+                    删除
                   </button>
                 </div>
               </div>
@@ -315,31 +320,31 @@ export default function PaymentConfigPage() {
       {showPriceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-lg bg-[var(--card)] p-6">
-            <h2 className="mb-4 text-xl font-bold">{editingPrice ? "Edit Price" : "Add Price"}</h2>
+            <h2 className="mb-4 text-xl font-bold">{editingPrice ? "编辑价格" : "添加价格"}</h2>
             <form onSubmit={handlePriceSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium">Plan</label>
+                <label className="mb-1 block text-sm font-medium">套餐</label>
                 <select
                   value={priceFormData.plan}
                   onChange={(e) => setPriceFormData({ ...priceFormData, plan: e.target.value })}
                   className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                 >
-                  <option value="premium">Premium</option>
+                  <option value="premium">高级版</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">Interval</label>
+                <label className="mb-1 block text-sm font-medium">计费周期</label>
                 <select
                   value={priceFormData.interval}
                   onChange={(e) => setPriceFormData({ ...priceFormData, interval: e.target.value })}
                   className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                 >
-                  <option value="month">Monthly</option>
-                  <option value="year">Yearly</option>
+                  <option value="month">月付</option>
+                  <option value="year">年付</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">Paddle Price ID</label>
+                <label className="mb-1 block text-sm font-medium">Paddle 价格 ID</label>
                 <input
                   type="text"
                   value={priceFormData.providerPriceId}
@@ -352,7 +357,7 @@ export default function PaymentConfigPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">Amount (USD)</label>
+                <label className="mb-1 block text-sm font-medium">金额（USD）</label>
                 <input
                   type="number"
                   step="0.01"
@@ -365,7 +370,7 @@ export default function PaymentConfigPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">Currency</label>
+                <label className="mb-1 block text-sm font-medium">货币</label>
                 <input
                   type="text"
                   value={priceFormData.currency}
@@ -383,7 +388,7 @@ export default function PaymentConfigPage() {
                       setPriceFormData({ ...priceFormData, isActive: e.target.checked })
                     }
                   />
-                  <span className="text-sm">Active</span>
+                  <span className="text-sm">启用</span>
                 </label>
               </div>
               <div className="flex justify-end gap-2 pt-4">
@@ -395,13 +400,13 @@ export default function PaymentConfigPage() {
                   }}
                   className="px-4 py-2 text-[var(--muted)] hover:text-[var(--foreground)]"
                 >
-                  Cancel
+                  取消
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white"
                 >
-                  Save
+                  保存
                 </button>
               </div>
             </form>

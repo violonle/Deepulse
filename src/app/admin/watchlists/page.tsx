@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { Bell, Trash2 } from "lucide-react";
 
 const translations = {
@@ -13,6 +13,7 @@ const translations = {
     "watchlists.notify": "Email Notify",
     "watchlists.createdAt": "Created At",
     "watchlists.actions": "Actions",
+    "watchlists.alerts": "Alerts",
     "watchlists.delete": "Delete",
     "watchlists.noWatchlists": "No watchlists found",
   },
@@ -25,6 +26,7 @@ const translations = {
     "watchlists.notify": "邮件通知",
     "watchlists.createdAt": "创建时间",
     "watchlists.actions": "操作",
+    "watchlists.alerts": "提醒",
     "watchlists.delete": "删除",
     "watchlists.noWatchlists": "暂无监控",
   },
@@ -68,7 +70,7 @@ export default function AdminWatchlists() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  async function loadWatchlists() {
+  const loadWatchlists = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "50" });
     if (search.trim()) params.set("q", search.trim());
@@ -81,7 +83,7 @@ export default function AdminWatchlists() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [page, search, type]);
 
   const t = (key: string) =>
     translations[locale]?.[key as keyof typeof translations.en] ||
@@ -109,7 +111,7 @@ export default function AdminWatchlists() {
   useEffect(() => {
     setLocale(getLocale());
     loadWatchlists();
-  }, [page, type]);
+  }, [loadWatchlists]);
 
   function applySearch(event: React.FormEvent) {
     event.preventDefault();
@@ -178,7 +180,7 @@ export default function AdminWatchlists() {
             <div className="col-span-2">{t("watchlists.keyword")}</div>
             <div className="col-span-2">{t("watchlists.type")}</div>
             <div className="col-span-2">{t("watchlists.notify")}</div>
-            <div className="col-span-1">Alerts</div>
+            <div className="col-span-1">{t("watchlists.alerts")}</div>
             <div className="col-span-2">{t("watchlists.createdAt")}</div>
             <div className="col-span-1">{t("watchlists.actions")}</div>
           </div>
@@ -209,7 +211,8 @@ export default function AdminWatchlists() {
                   </span>
                 </div>
                 <div className="col-span-1 text-xs text-[var(--muted)]">
-                  {wl.alertRules?.filter((rule) => rule.enabled).length || 0} alerts
+                  {wl.alertRules?.filter((rule) => rule.enabled).length || 0}{" "}
+                  {locale === "zh" ? "条" : "alerts"}
                 </div>
                 <div className="col-span-2 text-sm text-[var(--muted)]">
                   {wl.createdAt ? new Date(wl.createdAt).toLocaleDateString() : "-"}
@@ -235,17 +238,17 @@ export default function AdminWatchlists() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Previous
+          {locale === "zh" ? "上一页" : "Previous"}
         </button>
         <span>
-          Page {page} / {totalPages}
+          {locale === "zh" ? `第 ${page} / ${totalPages} 页` : `Page ${page} / ${totalPages}`}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          Next
+          {locale === "zh" ? "下一页" : "Next"}
         </button>
       </div>
     </div>
