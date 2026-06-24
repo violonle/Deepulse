@@ -81,6 +81,8 @@ const VALID_CATEGORIES = [
   "space",
 ];
 
+const MAX_COMPLETION_TOKENS = parseInt(process.env.AI_PIPELINE_MAX_TOKENS || "4096", 10);
+
 function validateResult(result: unknown): result is AIAnalysisResult {
   if (typeof result !== "object" || result === null) return false;
   const obj = result as Record<string, unknown>;
@@ -135,7 +137,7 @@ async function callAI(
       { role: "user", content: buildUserPrompt(title, sourceName, url, content) },
     ],
     temperature: 0.3,
-    max_tokens: 1500,
+    max_tokens: MAX_COMPLETION_TOKENS,
     stream: false,
   };
 
