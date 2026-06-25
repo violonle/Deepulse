@@ -59,6 +59,23 @@ type SignalWithArticleSummary = Prisma.SignalGetPayload<{
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://techpulse.io";
 
+function toValidDate(value: Date | string | number | null | undefined) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getStringArray(value: unknown) {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function getWhyItMattersPoints(value: unknown) {
+  if (!value || typeof value !== "object" || !("points" in value)) return [];
+  return getStringArray((value as { points?: unknown }).points);
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -78,6 +95,8 @@ export async function generateMetadata({
 
   if (!signal) return { title: "Not Found" };
 
+  const publishedAt = toValidDate(signal.article.publishedAt);
+
   return {
     title: signal.article.title,
     description: signal.summary,
@@ -87,7 +106,7 @@ export async function generateMetadata({
       type: "article",
       url: `${APP_URL}/news/${signal.slug}`,
       siteName: "TechPulse",
-      publishedTime: signal.article.publishedAt.toISOString(),
+      publishedTime: publishedAt?.toISOString(),
     },
     twitter: {
       card: "summary_large_image",
@@ -179,6 +198,11 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
 
   if (!signal) notFound();
 
+  const publishedAt = toValidDate(signal.article.publishedAt);
+  const tags = getStringArray(signal.tags);
+  const whyItMattersPoints = getWhyItMattersPoints(signal.whyItMatters);
+  const topics = signal.topicSignals.map((ts) => ts.topic);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -190,7 +214,7 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
       name: "TechPulse",
       logo: { "@type": "ImageObject", url: `${APP_URL}/logo.png` },
     },
-    datePublished: signal.article.publishedAt.toISOString(),
+    ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
     mainEntityOfPage: `${APP_URL}/news/${signal.slug}`,
     about: signal.topicSignals.map((ts) => ({
       "@type": "Thing",
@@ -202,9 +226,6 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
     where: { id: signal.id },
     data: { viewCount: { increment: 1 } },
   });
-
-  const whyItMatters = signal.whyItMatters as { points: string[] };
-  const topics = signal.topicSignals.map((ts) => ts.topic);
 
   const related = await getRelatedSignals(signal.category, signal.id);
 
@@ -227,13 +248,15 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
           <CategoryBadge category={signal.category} />
           <span>{signal.article.source.name}</span>
           <span>&middot;</span>
-          <time>
-            {new Date(signal.article.publishedAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
-          </time>
+          {publishedAt && (
+            <time>
+              {publishedAt.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })}
+            </time>
+          )}
         </div>
 
         <h1 className="editorial-headline text-4xl leading-tight text-[var(--foreground)] md:text-5xl">
@@ -279,7 +302,7 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
             Why It Matters
           </h2>
           <ul className="mt-3 space-y-2">
-            {whyItMatters.points.map((point, i) => (
+            {whyItMattersPoints.map((point, i) => (
               <li key={i} className="flex gap-2 text-sm text-[var(--foreground)]">
                 <span className="mt-0.5 text-[var(--accent)]">&bull;</span>
                 {point}
@@ -288,10 +311,10 @@ export default async function SignalPage({ params }: { params: Promise<{ slug: s
           </ul>
         </section>
 
-        {(signal.tags as string[]).length > 0 && (
+        {tags.length > 0 && (
           <div className="border-b border-[var(--border)] py-4">
             <div className="flex flex-wrap gap-2">
-              {(signal.tags as string[]).map((tag) => (
+              {tags.map((tag) => (
                 <span
                   key={tag}
                   className="border border-[var(--border)] px-3 py-1 text-xs text-[var(--muted)]"
