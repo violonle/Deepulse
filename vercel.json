@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/rss",
-      "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/api/cron/pipeline",
-      "schedule": "30 0 * * *"
-    }
-  ]
-}
+{}
