@@ -8,14 +8,9 @@ import {
   createTrendMappings,
 } from "@/lib/entity-mapper";
 import { cacheInvalidateFeed } from "@/lib/cache";
+import { isCronRequest } from "@/lib/cron-auth";
 
 export const maxDuration = 300;
-
-// Vercel Cron 触发时带有特定的 header
-function isCronRequest(request: Request): boolean {
-  const cronSecret = process.env.CRON_SECRET;
-  return Boolean(cronSecret) && request.headers.get("authorization") === `Bearer ${cronSecret}`;
-}
 
 type SignalCategory =
   | "ai"
