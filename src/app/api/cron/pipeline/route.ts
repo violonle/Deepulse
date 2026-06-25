@@ -32,6 +32,7 @@ const MAX_ARTICLES_PER_RUN = parseInt(process.env.CRON_PIPELINE_MAX_ARTICLES || 
 const PUBLISH_THRESHOLD = parseInt(process.env.CRON_PIPELINE_PUBLISH_THRESHOLD || "60", 10);
 const REVIEW_THRESHOLD = parseInt(process.env.CRON_PIPELINE_REVIEW_THRESHOLD || "40", 10);
 const MAX_ARTICLE_AGE_DAYS = parseInt(process.env.CRON_PIPELINE_MAX_ARTICLE_AGE_DAYS || "30", 10);
+const NON_NEWS_TITLE_KEYWORDS = ["coupon", "promo code", "discount code", "% off", "deal", "sale"];
 
 function generateSlug(title: string): string {
   const base = title
@@ -175,7 +176,13 @@ export async function GET(request: Request) {
 
     // 获取所有 pending 状态的 articles
     const pendingArticles = await prisma.article.findMany({
-      where: { status: "pending", publishedAt: { gte: minPublishedAt } },
+      where: {
+        status: "pending",
+        publishedAt: { gte: minPublishedAt },
+        NOT: NON_NEWS_TITLE_KEYWORDS.map((keyword) => ({
+          title: { contains: keyword, mode: "insensitive" },
+        })),
+      },
       include: { source: { select: { name: true } } },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take: MAX_ARTICLES_PER_RUN, // 可通过环境变量配置，默认 10 篇/次
@@ -221,7 +228,13 @@ export async function GET(request: Request) {
 
     // 统计剩余待处理数量
     const remainingPending = await prisma.article.count({
-      where: { status: "pending", publishedAt: { gte: minPublishedAt } },
+      where: {
+        status: "pending",
+        publishedAt: { gte: minPublishedAt },
+        NOT: NON_NEWS_TITLE_KEYWORDS.map((keyword) => ({
+          title: { contains: keyword, mode: "insensitive" },
+        })),
+      },
     });
 
     if (successCount > 0) {
