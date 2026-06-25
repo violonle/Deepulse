@@ -15,6 +15,8 @@ const parser = new Parser({
   },
 });
 
+const MAX_ITEMS_PER_SOURCE = parseInt(process.env.RSS_MAX_ITEMS_PER_SOURCE || "50", 10);
+
 export async function fetchRSSFeed(
   rssUrl: string,
   sourceId: string
@@ -31,7 +33,10 @@ export async function fetchRSSFeed(
         url: item.link!,
         publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
         sourceId,
-      }));
+      }))
+      .filter((article) => !Number.isNaN(article.publishedAt.getTime()))
+      .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+      .slice(0, MAX_ITEMS_PER_SOURCE);
 
     return {
       articles,

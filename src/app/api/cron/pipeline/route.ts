@@ -7,6 +7,9 @@ import {
   createTopicMappings,
   createTrendMappings,
 } from "@/lib/entity-mapper";
+import { cacheInvalidateFeed } from "@/lib/cache";
+
+export const maxDuration = 300;
 
 // Vercel Cron 触发时带有特定的 header
 function isCronRequest(request: Request): boolean {
@@ -28,6 +31,7 @@ type SignalStatus = "draft" | "pending_review" | "published" | "archived";
 const MAX_ARTICLES_PER_RUN = parseInt(process.env.CRON_PIPELINE_MAX_ARTICLES || "10", 10);
 const PUBLISH_THRESHOLD = parseInt(process.env.CRON_PIPELINE_PUBLISH_THRESHOLD || "60", 10);
 const REVIEW_THRESHOLD = parseInt(process.env.CRON_PIPELINE_REVIEW_THRESHOLD || "40", 10);
+const MAX_ARTICLE_AGE_DAYS = parseInt(process.env.CRON_PIPELINE_MAX_ARTICLE_AGE_DAYS || "30", 10);
 
 function generateSlug(title: string): string {
   const base = title
@@ -167,11 +171,13 @@ export async function GET(request: Request) {
   }
 
   try {
+    const minPublishedAt = new Date(Date.now() - MAX_ARTICLE_AGE_DAYS * 24 * 60 * 60 * 1000);
+
     // 获取所有 pending 状态的 articles
     const pendingArticles = await prisma.article.findMany({
-      where: { status: "pending" },
+      where: { status: "pending", publishedAt: { gte: minPublishedAt } },
       include: { source: { select: { name: true } } },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take: MAX_ARTICLES_PER_RUN, // 可通过环境变量配置，默认 10 篇/次
     });
 
@@ -215,8 +221,12 @@ export async function GET(request: Request) {
 
     // 统计剩余待处理数量
     const remainingPending = await prisma.article.count({
-      where: { status: "pending" },
+      where: { status: "pending", publishedAt: { gte: minPublishedAt } },
     });
+
+    if (successCount > 0) {
+      await cacheInvalidateFeed();
+    }
 
     return NextResponse.json({
       success: true,
@@ -226,6 +236,7 @@ export async function GET(request: Request) {
       skipCount,
       remainingPending,
       maxPerRun: MAX_ARTICLES_PER_RUN,
+      maxArticleAgeDays: MAX_ARTICLE_AGE_DAYS,
       results,
     });
   } catch (error) {

@@ -83,6 +83,24 @@ const VALID_CATEGORIES = [
 
 const MAX_COMPLETION_TOKENS = parseInt(process.env.AI_PIPELINE_MAX_TOKENS || "4096", 10);
 
+function extractJsonObject(content: string): string {
+  const trimmed = content.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const candidate = fenced?.[1]?.trim() || trimmed;
+
+  if (candidate.startsWith("{") && candidate.endsWith("}")) {
+    return candidate;
+  }
+
+  const start = candidate.indexOf("{");
+  const end = candidate.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    return candidate.slice(start, end + 1);
+  }
+
+  return candidate;
+}
+
 function validateResult(result: unknown): result is AIAnalysisResult {
   if (typeof result !== "object" || result === null) return false;
   const obj = result as Record<string, unknown>;
@@ -150,7 +168,7 @@ async function callAI(
   const message = response.choices[0]?.message?.content;
   if (!message) throw new Error("Empty response from AI");
 
-  const parsed = JSON.parse(message);
+  const parsed = JSON.parse(extractJsonObject(message));
   if (!validateResult(parsed)) {
     throw new Error("Invalid response structure from AI");
   }

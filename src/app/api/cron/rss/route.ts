@@ -2,20 +2,28 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fetchRSSFeed, generateContentHash } from "@/lib/rss-fetcher";
 
+export const maxDuration = 300;
+
 // Vercel Cron 触发时带有特定的 header
 function isCronRequest(request: Request): boolean {
   const cronSecret = process.env.CRON_SECRET;
   return Boolean(cronSecret) && request.headers.get("authorization") === `Bearer ${cronSecret}`;
 }
 
+const MAX_SOURCES_PER_RUN = parseInt(process.env.CRON_RSS_MAX_SOURCES || "10", 10);
+
 // 处理单个 source 的 RSS 抓取
 async function processSource(sourceId: string, sourceName: string, rssUrl: string) {
+  const start = Date.now();
   let articlesFound = 0;
   let articlesNew = 0;
+  let durationMs = 0;
   const errors: string[] = [];
 
   try {
-    const { articles } = await fetchRSSFeed(rssUrl, sourceId);
+    const feedResult = await fetchRSSFeed(rssUrl, sourceId);
+    const articles = feedResult.articles;
+    durationMs = feedResult.durationMs;
     articlesFound = articles.length;
 
     for (const article of articles) {
@@ -58,9 +66,36 @@ async function processSource(sourceId: string, sourceName: string, rssUrl: strin
       data: { lastFetchedAt: new Date() },
     });
 
+    await prisma.rssFetchLog.create({
+      data: {
+        sourceId,
+        status: errors.length > 0 ? "failed" : "success",
+        articlesFound,
+        articlesNew,
+        durationMs,
+        errorMessage: errors.length > 0 ? errors.slice(0, 5).join("; ") : null,
+      },
+    });
+
     return { sourceId, sourceName, articlesFound, articlesNew, errors };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : "Unknown error";
+    await prisma.rssFetchLog.create({
+      data: {
+        sourceId,
+        status: "failed",
+        articlesFound,
+        articlesNew,
+        durationMs: Date.now() - start,
+        errorMessage: errMsg,
+      },
+    });
+
+    await prisma.source.update({
+      where: { id: sourceId },
+      data: { lastFetchedAt: new Date() },
+    });
+
     return { sourceId, sourceName, articlesFound: 0, articlesNew: 0, errors: [errMsg] };
   }
 }
@@ -81,14 +116,15 @@ export async function GET(request: Request) {
     const sources = await prisma.source.findMany({
       where: { active: true },
       select: { id: true, name: true, rssUrl: true },
+      orderBy: [{ lastFetchedAt: "asc" }, { name: "asc" }],
+      take: MAX_SOURCES_PER_RUN,
     });
 
     console.log(`[Cron RSS] Processing ${sources.length} sources`);
 
     const results = [];
-    const MAX_SOURCES = 10; // 限制每次处理的数量，避免超时
 
-    for (const source of sources.slice(0, MAX_SOURCES)) {
+    for (const source of sources) {
       const result = await processSource(source.id, source.name, source.rssUrl);
       results.push(result);
     }
