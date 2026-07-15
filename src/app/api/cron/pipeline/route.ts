@@ -9,6 +9,8 @@ import {
 } from "@/lib/entity-mapper";
 import { cacheInvalidateFeed } from "@/lib/cache";
 import { isCronRequest } from "@/lib/cron-auth";
+import { syncArticleEntities } from "@/lib/news-graph";
+import { generateDailyDigest } from "@/lib/daily-digest";
 
 export const maxDuration = 300;
 
@@ -112,6 +114,16 @@ async function processArticle(
     // 关联 Trend
     const trendMatches = await mapEntitiesToTrends(result.entities, result.tags);
     await createTrendMappings(signal.id, trendMatches);
+
+    try {
+      await syncArticleEntities({
+        articleId: article.id,
+        summary: result.summary,
+        entities: result.entities,
+      });
+    } catch (graphError) {
+      console.error("[Cron Pipeline] Entity sync failed:", graphError);
+    }
 
     // 更新文章状态
     await prisma.article.update({
@@ -236,6 +248,8 @@ export async function GET(request: Request) {
       await cacheInvalidateFeed();
     }
 
+    const daily = await generateDailyDigest();
+
     return NextResponse.json({
       success: true,
       processed: results.length,
@@ -245,6 +259,7 @@ export async function GET(request: Request) {
       remainingPending,
       maxPerRun: MAX_ARTICLES_PER_RUN,
       maxArticleAgeDays: MAX_ARTICLE_AGE_DAYS,
+      daily: { created: daily.created, id: daily.digest?.id || null },
       results,
     });
   } catch (error) {

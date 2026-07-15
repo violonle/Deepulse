@@ -25,37 +25,30 @@ const translations = {
     "ads.activate": "Activate",
   },
   zh: {
-    "ads.title": "广告管理",
-    "ads.manageAds": "管理广告和赞助",
-    "ads.createNew": "创建广告",
-    "ads.totalAds": "广告总数",
-    "ads.active": "活跃",
-    "ads.totalImpressions": "总曝光",
-    "ads.totalClicks": "总点击",
-    "ads.totalRevenue": "总收入",
-    "ads.noAds": "暂无广告",
-    "ads.titleField": "标题",
-    "ads.targetUrl": "目标 URL",
-    "ads.slot": "广告位",
-    "ads.status": "状态",
-    "ads.impressions": "曝光",
-    "ads.revenue": "收入",
-    "ads.actions": "操作",
-    "ads.pause": "暂停",
-    "ads.activate": "启用",
+    "ads.title": "Advertisements",
+    "ads.manageAds": "Manage advertisements and sponsorships",
+    "ads.createNew": "Create Ad",
+    "ads.totalAds": "Total Ads",
+    "ads.active": "Active",
+    "ads.totalImpressions": "Total Impressions",
+    "ads.totalClicks": "Total Clicks",
+    "ads.totalRevenue": "Total Revenue",
+    "ads.noAds": "No advertisements yet",
+    "ads.titleField": "Title",
+    "ads.targetUrl": "Target URL",
+    "ads.slot": "Slot",
+    "ads.status": "Status",
+    "ads.impressions": "Impressions",
+    "ads.revenue": "Revenue",
+    "ads.actions": "Actions",
+    "ads.pause": "Pause",
+    "ads.activate": "Activate",
   },
 };
 
 type Locale = "en" | "zh";
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 interface AdData {
   id: string;
@@ -132,7 +125,7 @@ export default function AdminAds() {
   }
 
   async function deleteAd(id: string) {
-    if (!confirm(locale === "zh" ? "确定删除这个广告吗？" : "Delete this advertisement?")) return;
+    if (!confirm("Delete this advertisement?")) return;
     const res = await fetch(`/api/admin/ads/${id}`, { method: "DELETE" });
     if (res.ok) setAds((items) => items.filter((item) => item.id !== id));
   }
@@ -286,8 +279,8 @@ export default function AdminAds() {
                     {ad.status === "active"
                       ? t("ads.active")
                       : ad.status === "paused"
-                        ? "暂停"
-                        : "草稿"}
+                        ? "Paused"
+                        : "Draft"}
                   </span>
                 </div>
                 <div className="col-span-2">{ad.impressions.toLocaleString()}</div>

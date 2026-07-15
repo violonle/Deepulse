@@ -22,29 +22,29 @@ const translations = {
     "users.cancel": "Cancel",
   },
   zh: {
-    "users.title": "用户管理",
-    "users.manageUsers": "管理用户账户",
-    "users.searchPlaceholder": "按邮箱或姓名搜索...",
-    "users.search": "搜索",
-    "users.email": "邮箱",
-    "users.name": "姓名",
-    "users.plan": "套餐",
-    "users.bookmarks": "收藏",
-    "users.watchlists": "监控",
-    "users.joinedAt": "注册时间",
-    "users.noUsers": "暂无用户",
-    "users.actions": "操作",
-    "users.edit": "编辑",
-    "users.save": "保存",
-    "users.cancel": "取消",
+    "users.title": "Users",
+    "users.manageUsers": "Manage and monitor user accounts",
+    "users.searchPlaceholder": "Search by email or name...",
+    "users.search": "Search",
+    "users.email": "Email",
+    "users.name": "Name",
+    "users.plan": "Plan",
+    "users.bookmarks": "Bookmarks",
+    "users.watchlists": "Watchlists",
+    "users.joinedAt": "Joined",
+    "users.noUsers": "No users found",
+    "users.actions": "Actions",
+    "users.edit": "Edit",
+    "users.save": "Save",
+    "users.cancel": "Cancel",
   },
 };
 
 const planConfig = {
-  free: { labelEn: "Free", labelZh: "免费", color: "bg-gray-100 text-gray-600" },
-  premium: { labelEn: "Premium", labelZh: "高级版", color: "bg-purple-100 text-purple-600" },
-  pro: { labelEn: "Premium", labelZh: "高级版", color: "bg-purple-100 text-purple-600" },
-  intelligence: { labelEn: "Premium", labelZh: "高级版", color: "bg-purple-100 text-purple-600" },
+  free: { labelEn: "Free", labelZh: "Free", color: "bg-gray-100 text-gray-600" },
+  premium: { labelEn: "Premium", labelZh: "Premium", color: "bg-purple-100 text-purple-600" },
+  pro: { labelEn: "Premium", labelZh: "Premium", color: "bg-purple-100 text-purple-600" },
+  intelligence: { labelEn: "Premium", labelZh: "Premium", color: "bg-purple-100 text-purple-600" },
 };
 
 type Locale = "en" | "zh";
@@ -62,14 +62,7 @@ interface AdminUserRow {
   };
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminUsers() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -168,8 +161,8 @@ export default function AdminUsers() {
                       onChange={(e) => setEditPlan(e.target.value as UserPlan)}
                       className="rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-sm"
                     >
-                      <option value="free">{locale === "zh" ? "免费" : "Free"}</option>
-                      <option value="premium">{locale === "zh" ? "高级版" : "Premium"}</option>
+                      <option value="free">Free</option>
+                      <option value="premium">Premium</option>
                     </select>
                   ) : (
                     <span

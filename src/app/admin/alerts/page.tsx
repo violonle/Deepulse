@@ -26,22 +26,22 @@ interface AlertDeliveryRow {
 }
 
 const alertTypeLabels: Record<string, string> = {
-  major_event: "重大事件",
-  momentum_change: "动量变化",
-  report_ready: "报告就绪",
-  trend_spike: "趋势异动",
-  funding: "融资",
-  partnership: "合作",
-  product_launch: "产品发布",
-  regulation: "监管",
-  acquisition: "收购",
+  major_event: "Major event",
+  momentum_change: "Momentum change",
+  report_ready: "Report ready",
+  trend_spike: "Trend spike",
+  funding: "Funding",
+  partnership: "Partnership",
+  product_launch: "Product launch",
+  regulation: "Regulation",
+  acquisition: "Acquisition",
 };
 
 const deliveryStatusLabels: Record<string, string> = {
-  pending: "待发送",
-  sent: "已发送",
-  failed: "失败",
-  skipped: "已跳过",
+  pending: "Pending",
+  sent: "Sent",
+  failed: "Failed",
+  skipped: "Skipped",
 };
 
 export default function AdminAlertsPage() {
@@ -95,11 +95,11 @@ export default function AdminAlertsPage() {
       const data = await res.json();
       if (res.ok) {
         setMessage(
-          `已评估 ${data.rulesEvaluated || 0} 条规则，新增 ${data.pendingDeliveries || 0} 条待发送提醒。`
+          `Evaluated ${data.rulesEvaluated || 0} rules and created ${data.pendingDeliveries || 0} pending deliveries.`
         );
         await fetchAlerts();
       } else {
-        setMessage(data.error || "提醒规则评估失败。");
+        setMessage(data.error || "Failed to evaluate alert rules.");
       }
     } finally {
       setBusy("");
@@ -118,11 +118,11 @@ export default function AdminAlertsPage() {
       const data = await res.json();
       if (res.ok) {
         setMessage(
-          `发送完成：已发送 ${data.sent || 0} 条，失败 ${data.failed || 0} 条，跳过 ${data.skipped || 0} 条。`
+          `Delivery complete: ${data.sent || 0} sent, ${data.failed || 0} failed, ${data.skipped || 0} skipped.`
         );
         await fetchAlerts();
       } else {
-        setMessage(data.error || "提醒发送失败。");
+        setMessage(data.error || "Failed to deliver alerts.");
       }
     } finally {
       setBusy("");
@@ -130,7 +130,7 @@ export default function AdminAlertsPage() {
   }
 
   async function deleteAlert(id: string) {
-    if (!confirm("确定删除这条提醒规则吗？")) return;
+    if (!confirm("Delete this alert rule?")) return;
     const res = await fetch(`/api/admin/alerts?id=${id}`, { method: "DELETE" });
     if (res.ok) setAlerts((current) => current.filter((item) => item.id !== id));
   }
@@ -138,8 +138,8 @@ export default function AdminAlertsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">提醒规则</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">管理用户监控列表的提醒规则。</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Alert Rules</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">Manage alert rules for user watchlists.</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -151,9 +151,9 @@ export default function AdminAlertsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">全部状态</option>
-          <option value="true">已启用</option>
-          <option value="false">已停用</option>
+          <option value="">All statuses</option>
+          <option value="true">Enabled</option>
+          <option value="false">Disabled</option>
         </select>
         <select
           value={alertType}
@@ -163,7 +163,7 @@ export default function AdminAlertsPage() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">全部提醒类型</option>
+          <option value="">All alert types</option>
           {Object.entries(alertTypeLabels).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -175,14 +175,14 @@ export default function AdminAlertsPage() {
           disabled={busy !== ""}
           className="h-10 rounded-md border border-[var(--foreground)] px-4 text-sm disabled:opacity-50"
         >
-          {busy === "evaluate" ? "评估中" : "评估规则"}
+          {busy === "evaluate" ? "Evaluating..." : "Evaluate rules"}
         </button>
         <button
           onClick={deliverAlerts}
           disabled={busy !== ""}
           className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)] disabled:opacity-50"
         >
-          {busy === "deliver" ? "发送中" : "发送待处理提醒"}
+          {busy === "deliver" ? "Delivering..." : "Deliver pending alerts"}
         </button>
       </div>
 
@@ -190,7 +190,7 @@ export default function AdminAlertsPage() {
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {alerts.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">暂无提醒规则。</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">No alert rules found.</div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {alerts.map((alert) => (
@@ -207,7 +207,7 @@ export default function AdminAlertsPage() {
                 <div className="text-sm text-[var(--muted)] uppercase">
                   {alertTypeLabels[alert.alertType] || alert.alertType}
                   <div className="mt-1 text-xs normal-case">
-                    {alert._count?.deliveries || 0} 次发送
+                    {alert._count?.deliveries || 0} deliveries
                   </div>
                 </div>
                 <button
@@ -216,13 +216,13 @@ export default function AdminAlertsPage() {
                     alert.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  {alert.enabled ? "已启用" : "已停用"}
+                  {alert.enabled ? "Enabled" : "Disabled"}
                 </button>
                 <button
                   onClick={() => deleteAlert(alert.id)}
                   className="text-left text-sm text-red-500"
                 >
-                  删除
+                  Delete
                 </button>
               </div>
             ))}
@@ -236,26 +236,26 @@ export default function AdminAlertsPage() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          上一页
+          Previous
         </button>
         <span>
-          第 {page} / {totalPages} 页
+          Page {page} / {totalPages}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          下一页
+          Next
         </button>
       </div>
 
       <section className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         <div className="border-b border-[var(--border)] px-5 py-4">
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">最近发送记录</h2>
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">Recent Deliveries</h2>
         </div>
         {deliveries.length === 0 ? (
-          <div className="p-8 text-sm text-[var(--muted)]">暂无提醒发送记录。</div>
+          <div className="p-8 text-sm text-[var(--muted)]">No alert deliveries found.</div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {deliveries.map((delivery) => (

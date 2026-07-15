@@ -15,14 +15,14 @@ const translations = {
     "bookmarks.noBookmarks": "No bookmarks found",
   },
   zh: {
-    "bookmarks.title": "收藏管理",
-    "bookmarks.manage": "管理用户收藏",
-    "bookmarks.user": "用户",
-    "bookmarks.signal": "信号",
-    "bookmarks.createdAt": "创建时间",
-    "bookmarks.actions": "操作",
-    "bookmarks.delete": "删除",
-    "bookmarks.noBookmarks": "暂无收藏",
+    "bookmarks.title": "Bookmarks",
+    "bookmarks.manage": "Manage user bookmarks",
+    "bookmarks.user": "User",
+    "bookmarks.signal": "Signal",
+    "bookmarks.createdAt": "Created At",
+    "bookmarks.actions": "Actions",
+    "bookmarks.delete": "Delete",
+    "bookmarks.noBookmarks": "No bookmarks found",
   },
 };
 
@@ -35,14 +35,7 @@ interface AdminBookmark {
   signal?: { article?: { title?: string | null } };
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminBookmarks() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -55,11 +48,7 @@ export default function AdminBookmarks() {
     key;
 
   const handleDelete = async (id: string) => {
-    if (
-      !confirm(
-        locale === "zh" ? "确定删除这条收藏吗？" : "Are you sure you want to delete this bookmark?"
-      )
-    ) {
+    if (!confirm("Are you sure you want to delete this bookmark?")) {
       return;
     }
     try {
@@ -99,7 +88,7 @@ export default function AdminBookmarks() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <Bookmark className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">{locale === "zh" ? "暂无收藏" : "No bookmarks yet"}</p>
+          <p className="text-[var(--muted)]">No bookmarks yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">

@@ -24,24 +24,23 @@ interface ArticleRow {
 const filters = ["all", "pending", "processed", "failed"] as const;
 
 const filterLabels: Record<(typeof filters)[number], string> = {
-  all: "全部",
-  pending: "待处理",
-  processed: "已处理",
-  failed: "失败",
+  all: "All",
+  pending: "Pending",
+  processed: "Processed",
+  failed: "Failed",
 };
 
 const articleStatusLabels: Record<ArticleRow["status"], string> = {
-  pending: "待处理",
-  processed: "已处理",
-  failed: "失败",
+  pending: "Pending",
+  processed: "Processed",
+  failed: "Failed",
 };
 
-// Signal status to Chinese mapping
 const statusLabels: Record<string, { label: string; color: string }> = {
-  draft: { label: "隐藏", color: "text-gray-500" },
-  pending_review: { label: "待审核", color: "text-yellow-600" },
-  published: { label: "已发布", color: "text-green-600" },
-  archived: { label: "已淘汰", color: "text-red-500" },
+  draft: { label: "Hidden", color: "text-gray-500" },
+  pending_review: { label: "Pending review", color: "text-yellow-600" },
+  published: { label: "Published", color: "text-green-600" },
+  archived: { label: "Archived", color: "text-red-500" },
 };
 
 export default function AdminArticles() {
@@ -73,12 +72,11 @@ export default function AdminArticles() {
   }
 
   async function deleteArticle(id: string) {
-    if (!confirm("确定删除这篇文章及其生成的信号吗？")) return;
+    if (!confirm("Delete this article and its generated signal?")) return;
     const res = await fetch(`/api/admin/articles?id=${id}`, { method: "DELETE" });
     if (res.ok) setArticles((items) => items.filter((item) => item.id !== id));
   }
 
-  // 发布信号
   async function publishSignal(signalId: string) {
     const res = await fetch(`/api/admin/signals/${signalId}/publish`, { method: "POST" });
     if (res.ok) {
@@ -92,9 +90,8 @@ export default function AdminArticles() {
     }
   }
 
-  // 淘汰信号
   async function rejectSignal(signalId: string) {
-    if (!confirm("确定淘汰这个信号吗？它将从前台信息流中隐藏。")) return;
+    if (!confirm("Archive this signal? It will be hidden from the public feed.")) return;
     const res = await fetch(`/api/admin/signals/${signalId}/reject`, { method: "POST" });
     if (res.ok) {
       setArticles((items) =>
@@ -110,8 +107,10 @@ export default function AdminArticles() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">文章管理</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">监控导入文章、处理状态和生成信号。</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Articles</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Monitor imported articles, processing status, and generated signals.
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -133,11 +132,11 @@ export default function AdminArticles() {
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {loading ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">加载中...</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">Loading...</div>
         ) : articles.length === 0 ? (
           <div className="p-12 text-center">
             <Clock className="mx-auto h-6 w-6 text-[var(--accent)]" />
-            <p className="mt-3 text-sm text-[var(--muted)]">暂无文章。</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">No articles found.</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -166,7 +165,7 @@ export default function AdminArticles() {
                         <>
                           <span>·</span>
                           <span className="font-mono">
-                            分值: {Math.round(article.signal.overallScore)}
+                            Score: {Math.round(article.signal.overallScore)}
                           </span>
                         </>
                       )}
@@ -178,18 +177,18 @@ export default function AdminArticles() {
                   <span className="text-sm text-[var(--muted)]">
                     {articleStatusLabels[article.status]}
                   </span>
-                  {/* Signal 状态 */}
+                  {/* Signal status */}
                   <span className={`text-sm font-medium ${statusInfo.color}`}>
                     {article.signal ? statusInfo.label : "-"}
                   </span>
-                  {/* 操作按钮 */}
+                  {/* Actions */}
                   <div className="flex gap-1">
                     {article.signal && article.signal.status !== "published" && (
                       <button
                         type="button"
                         onClick={() => publishSignal(article.signal!.id)}
                         className="inline-flex items-center gap-1 rounded p-1 text-green-600 hover:bg-green-50"
-                        title="发布"
+                        title="Publish"
                       >
                         <Check className="h-4 w-4" />
                       </button>
@@ -199,7 +198,7 @@ export default function AdminArticles() {
                         type="button"
                         onClick={() => rejectSignal(article.signal!.id)}
                         className="inline-flex items-center gap-1 rounded p-1 text-red-500 hover:bg-red-50"
-                        title="淘汰"
+                        title="Archive"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -212,7 +211,7 @@ export default function AdminArticles() {
                         runAction(article.id, article.status === "failed" ? "retry" : "reprocess")
                       }
                       className="inline-flex items-center gap-1 text-sm text-[var(--accent)]"
-                      title="重新处理"
+                      title="Reprocess"
                     >
                       <RefreshCcw className="h-4 w-4" />
                     </button>
@@ -220,7 +219,7 @@ export default function AdminArticles() {
                       type="button"
                       onClick={() => deleteArticle(article.id)}
                       className="inline-flex items-center gap-1 text-sm text-red-500"
-                      title="删除"
+                      title="Delete"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

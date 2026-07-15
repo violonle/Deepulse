@@ -48,9 +48,9 @@ export default function AdminAnalystQueriesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">分析师查询</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Analyst Queries</h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          审计高级版 AI 分析师的问题、回答和引用覆盖情况。
+          Audit Premium AI Analyst questions, answers, and citation coverage.
         </p>
       </div>
 
@@ -61,17 +61,19 @@ export default function AdminAnalystQueriesPage() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="搜索问题、回答或用户邮箱"
+          placeholder="Search questions, answers, or user email"
           className="h-10 min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         />
         <button className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)]">
-          搜索
+          Search
         </button>
       </form>
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         {queries.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">暂无分析师查询。</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">
+            No analyst queries found.
+          </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {queries.map((item) => (
@@ -92,7 +94,7 @@ export default function AdminAnalystQueriesPage() {
                   </p>
                 </div>
                 <div className="text-sm text-[var(--muted)]">
-                  {citationCount(item.citations)} 条引用
+                  {citationCount(item.citations)} citations
                 </div>
               </article>
             ))}
@@ -106,17 +108,17 @@ export default function AdminAnalystQueriesPage() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          上一页
+          Previous
         </button>
         <span>
-          第 {page} / {totalPages} 页
+          Page {page} / {totalPages}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          下一页
+          Next
         </button>
       </div>
     </div>

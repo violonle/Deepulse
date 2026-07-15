@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Zap, FileText, Users, AlertTriangle, TrendingUp, Clock } from "lucide-react";
 
-// 内联翻译
+// Dashboard labels
 const translations = {
   en: {
     "dashboard.title": "Dashboard",
@@ -22,33 +22,26 @@ const translations = {
     "dashboard.viewAll": "View all →",
   },
   zh: {
-    "dashboard.title": "仪表盘",
-    "dashboard.overview": "TechPulse 平台概览",
-    "dashboard.totalSignals": "总信号数",
-    "dashboard.articles": "文章",
-    "dashboard.users": "用户",
-    "dashboard.errors": "错误",
-    "dashboard.allClear": "一切正常",
-    "dashboard.needsAttention": "需要关注",
-    "dashboard.free": "免费",
-    "dashboard.basic": "基础",
-    "dashboard.premium": "高级",
-    "dashboard.recentSignals": "最近信号",
-    "dashboard.viewAll": "查看全部 →",
-    "dashboard.noSignals": "暂无信号",
+    "dashboard.title": "Dashboard",
+    "dashboard.overview": "Overview of the TechPulse platform",
+    "dashboard.totalSignals": "Total Signals",
+    "dashboard.articles": "Articles",
+    "dashboard.users": "Users",
+    "dashboard.errors": "Errors",
+    "dashboard.allClear": "All clear",
+    "dashboard.needsAttention": "Needs attention",
+    "dashboard.free": "Free",
+    "dashboard.basic": "Basic",
+    "dashboard.premium": "Premium",
+    "dashboard.recentSignals": "Recent Signals",
+    "dashboard.viewAll": "View all →",
+    "dashboard.noSignals": "No signals yet",
   },
 };
 
 type Locale = "en" | "zh";
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 interface DashboardData {
   signalCount: number;
@@ -118,15 +111,13 @@ export default function AdminDashboard() {
         {authError ? (
           <>
             <AlertTriangle className="h-10 w-10 text-red-500" />
-            <p className="text-lg font-medium text-red-600">
-              {locale === "zh" ? "需要管理员权限" : "Admin access required"}
-            </p>
+            <p className="text-lg font-medium text-red-600">Admin access required</p>
             <p className="text-sm text-[var(--muted)]">
-              {locale === "zh" ? "请使用管理员账号" : "Please"}{" "}
+              Please{" "}
               <a href="/admin-login" className="text-[var(--accent)] hover:underline">
-                {locale === "zh" ? "登录" : "log in"}
+                log in
               </a>{" "}
-              {locale === "zh" ? "后查看此页面。" : "with an admin account to view this page."}
+              with an admin account to view this page.
             </p>
           </>
         ) : (

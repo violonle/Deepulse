@@ -18,6 +18,12 @@ export function Footer() {
             <Link href="/trending" className="hover:text-[var(--foreground)]">
               Trending
             </Link>
+            <Link href="/graph" className="hover:text-[var(--foreground)]">
+              News Graph
+            </Link>
+            <Link href="/daily" className="hover:text-[var(--foreground)]">
+              Daily Brief
+            </Link>
             <Link href="/search" className="hover:text-[var(--foreground)]">
               Search
             </Link>

@@ -37,7 +37,7 @@ export default function ProvidersPage() {
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
   const [editingModel, setEditingModel] = useState<AIModel | null>(null);
 
-  // 表单状态
+  // Form state
   const [formData, setFormData] = useState({
     name: "",
     type: "openai",
@@ -69,7 +69,7 @@ export default function ProvidersPage() {
       setProviders(data.providers || []);
       setModels(data.models || {});
     } catch {
-      setError("加载数据失败");
+      setError("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -88,7 +88,7 @@ export default function ProvidersPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "保存失败");
+        throw new Error(data.error || "Failed to save provider");
       }
 
       setShowModal(false);
@@ -116,7 +116,7 @@ export default function ProvidersPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "保存失败");
+        throw new Error(data.error || "Failed to save model");
       }
 
       setShowModelModal(false);
@@ -159,24 +159,24 @@ export default function ProvidersPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("确定删除这个 AI 供应商吗？")) return;
+    if (!confirm("Delete this AI provider?")) return;
 
     try {
       await fetch(`/api/admin/ai-providers?id=${id}`, { method: "DELETE" });
       fetchData();
     } catch {
-      setError("删除失败");
+      setError("Failed to delete provider");
     }
   };
 
   const handleDeleteModel = async (id: string) => {
-    if (!confirm("确定删除这个模型吗？")) return;
+    if (!confirm("Delete this model?")) return;
 
     try {
       await fetch(`/api/admin/ai-models?id=${id}`, { method: "DELETE" });
       fetchData();
     } catch {
-      setError("删除失败");
+      setError("Failed to delete model");
     }
   };
 
@@ -214,7 +214,7 @@ export default function ProvidersPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="text-[var(--muted)]">加载中...</div>
+        <div className="text-[var(--muted)]">Loading...</div>
       </div>
     );
   }
@@ -223,8 +223,8 @@ export default function ProvidersPage() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">AI 供应商</h1>
-          <p className="mt-1 text-[var(--muted)]">配置 AI 模型供应商。</p>
+          <h1 className="text-2xl font-bold">AI Providers</h1>
+          <p className="mt-1 text-[var(--muted)]">Configure AI model providers.</p>
         </div>
         <button
           onClick={() => {
@@ -234,7 +234,7 @@ export default function ProvidersPage() {
           }}
           className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white hover:opacity-90"
         >
-          添加供应商
+          Add provider
         </button>
       </div>
 
@@ -243,7 +243,7 @@ export default function ProvidersPage() {
       <div className="space-y-4">
         {providers.length === 0 ? (
           <div className="py-12 text-center text-[var(--muted)]">
-            暂无供应商配置。请添加一个供应商开始使用。
+            No providers configured. Add a provider to get started.
           </div>
         ) : (
           providers.map((provider) => (
@@ -259,7 +259,7 @@ export default function ProvidersPage() {
                   </span>
                   {provider.isDefault && (
                     <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">
-                      默认
+                      Default
                     </span>
                   )}
                   <span
@@ -267,7 +267,7 @@ export default function ProvidersPage() {
                       provider.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                     }`}
                   >
-                    {provider.isActive ? "启用" : "停用"}
+                    {provider.isActive ? "Active" : "Inactive"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -275,26 +275,26 @@ export default function ProvidersPage() {
                     onClick={() => openAddModel(provider.id)}
                     className="px-3 py-1 text-sm text-[var(--accent)] hover:underline"
                   >
-                    添加模型
+                    Add model
                   </button>
                   <button
                     onClick={() => handleEdit(provider)}
                     className="px-3 py-1 text-sm text-[var(--accent)] hover:underline"
                   >
-                    编辑
+                    Edit
                   </button>
                   <button
                     onClick={() => handleDelete(provider.id)}
                     className="px-3 py-1 text-sm text-red-600 hover:underline"
                   >
-                    删除
+                    Delete
                   </button>
                 </div>
               </div>
 
               <div className="mt-3 text-sm text-[var(--muted)]">
-                默认模型：{provider.defaultModel}
-                {provider.apiBaseUrl && ` | Base URL：${provider.apiBaseUrl}`}
+                Default model: {provider.defaultModel}
+                {provider.apiBaseUrl && ` | Base URL: ${provider.apiBaseUrl}`}
               </div>
 
               {/* Models List */}
@@ -305,20 +305,20 @@ export default function ProvidersPage() {
                       <div className="flex items-center gap-2">
                         <span>{model.name}</span>
                         <span className="text-[var(--muted)]">({model.modelId})</span>
-                        {model.isDefault && <span className="text-xs text-green-600">默认</span>}
+                        {model.isDefault && <span className="text-xs text-green-600">Default</span>}
                       </div>
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleEditModel(model, provider.id)}
                           className="text-[var(--accent)] hover:underline"
                         >
-                          编辑
+                          Edit
                         </button>
                         <button
                           onClick={() => handleDeleteModel(model.id)}
                           className="text-red-600 hover:underline"
                         >
-                          删除
+                          Delete
                         </button>
                       </div>
                     </div>
@@ -335,11 +335,11 @@ export default function ProvidersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-lg bg-[var(--card)] p-6">
             <h2 className="mb-4 text-xl font-bold">
-              {editingProvider ? "编辑供应商" : "添加供应商"}
+              {editingProvider ? "Edit Provider" : "Add Provider"}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium">名称</label>
+                <label className="mb-1 block text-sm font-medium">Name</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -349,7 +349,7 @@ export default function ProvidersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">类型</label>
+                <label className="mb-1 block text-sm font-medium">Type</label>
                 <select
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
@@ -359,10 +359,10 @@ export default function ProvidersPage() {
                   <option value="anthropic">Anthropic</option>
                   <option value="google">Google</option>
                   <option value="azure_openai">Azure OpenAI</option>
-                  <option value="siliconflow">硅基流动 (SiliconFlow)</option>
+                  <option value="siliconflow">SiliconFlow</option>
                   <option value="deepseek">DeepSeek</option>
-                  <option value="alibaba_wanxiang">阿里云百炼</option>
-                  <option value="custom">自定义（Custom）</option>
+                  <option value="alibaba_wanxiang">Alibaba Cloud Model Studio</option>
+                  <option value="custom">Custom</option>
                 </select>
               </div>
               <div>
@@ -376,7 +376,7 @@ export default function ProvidersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">API Base URL（可选）</label>
+                <label className="mb-1 block text-sm font-medium">API Base URL (optional)</label>
                 <input
                   type="text"
                   value={formData.apiBaseUrl}
@@ -386,7 +386,7 @@ export default function ProvidersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">默认模型</label>
+                <label className="mb-1 block text-sm font-medium">Default Model</label>
                 <input
                   type="text"
                   value={formData.defaultModel}
@@ -403,7 +403,7 @@ export default function ProvidersPage() {
                     checked={formData.isDefault}
                     onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })}
                   />
-                  <span className="text-sm">设为默认</span>
+                  <span className="text-sm">Set as default</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -411,7 +411,7 @@ export default function ProvidersPage() {
                     checked={formData.isActive}
                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                   />
-                  <span className="text-sm">启用</span>
+                  <span className="text-sm">Active</span>
                 </label>
               </div>
               <div className="flex justify-end gap-2 pt-4">
@@ -423,13 +423,13 @@ export default function ProvidersPage() {
                   }}
                   className="px-4 py-2 text-[var(--muted)] hover:text-[var(--foreground)]"
                 >
-                  取消
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white"
                 >
-                  保存
+                  Save
                 </button>
               </div>
             </form>
@@ -441,10 +441,10 @@ export default function ProvidersPage() {
       {showModelModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-lg bg-[var(--card)] p-6">
-            <h2 className="mb-4 text-xl font-bold">{editingModel ? "编辑模型" : "添加模型"}</h2>
+            <h2 className="mb-4 text-xl font-bold">{editingModel ? "Edit Model" : "Add Model"}</h2>
             <form onSubmit={handleModelSubmit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium">显示名称</label>
+                <label className="mb-1 block text-sm font-medium">Display Name</label>
                 <input
                   type="text"
                   value={modelFormData.name}
@@ -454,7 +454,7 @@ export default function ProvidersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">模型 ID</label>
+                <label className="mb-1 block text-sm font-medium">Model ID</label>
                 <input
                   type="text"
                   value={modelFormData.modelId}
@@ -465,7 +465,7 @@ export default function ProvidersPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium">上下文窗口</label>
+                <label className="mb-1 block text-sm font-medium">Context Window</label>
                 <input
                   type="number"
                   value={modelFormData.contextWindow}
@@ -481,7 +481,7 @@ export default function ProvidersPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1 block text-sm font-medium">
-                    输入价格（$/百万 tokens）
+                    Input price ($/1M tokens)
                   </label>
                   <input
                     type="number"
@@ -498,7 +498,7 @@ export default function ProvidersPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium">
-                    输出价格（$/百万 tokens）
+                    Output price ($/1M tokens)
                   </label>
                   <input
                     type="number"
@@ -523,7 +523,7 @@ export default function ProvidersPage() {
                       setModelFormData({ ...modelFormData, isDefault: e.target.checked })
                     }
                   />
-                  <span className="text-sm">设为默认</span>
+                  <span className="text-sm">Set as default</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -533,7 +533,7 @@ export default function ProvidersPage() {
                       setModelFormData({ ...modelFormData, isActive: e.target.checked })
                     }
                   />
-                  <span className="text-sm">启用</span>
+                  <span className="text-sm">Active</span>
                 </label>
               </div>
               <div className="flex justify-end gap-2 pt-4">
@@ -545,13 +545,13 @@ export default function ProvidersPage() {
                   }}
                   className="px-4 py-2 text-[var(--muted)] hover:text-[var(--foreground)]"
                 >
-                  取消
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-[var(--accent)] px-4 py-2 text-white"
                 >
-                  保存
+                  Save
                 </button>
               </div>
             </form>

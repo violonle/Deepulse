@@ -18,25 +18,25 @@ const translations = {
     "watchlists.noWatchlists": "No watchlists found",
   },
   zh: {
-    "watchlists.title": "监控管理",
-    "watchlists.manage": "管理用户监控列表",
-    "watchlists.user": "用户",
-    "watchlists.keyword": "关键词",
-    "watchlists.type": "类型",
-    "watchlists.notify": "邮件通知",
-    "watchlists.createdAt": "创建时间",
-    "watchlists.actions": "操作",
-    "watchlists.alerts": "提醒",
-    "watchlists.delete": "删除",
-    "watchlists.noWatchlists": "暂无监控",
+    "watchlists.title": "Watchlists",
+    "watchlists.manage": "Manage user watchlists",
+    "watchlists.user": "User",
+    "watchlists.keyword": "Keyword",
+    "watchlists.type": "Type",
+    "watchlists.notify": "Email Notify",
+    "watchlists.createdAt": "Created At",
+    "watchlists.actions": "Actions",
+    "watchlists.alerts": "Alerts",
+    "watchlists.delete": "Delete",
+    "watchlists.noWatchlists": "No watchlists found",
   },
 };
 
 const typeLabels = {
-  company: { en: "Company", zh: "公司" },
-  topic: { en: "Topic", zh: "主题" },
-  trend: { en: "Trend", zh: "趋势" },
-  keyword: { en: "Keyword", zh: "关键词" },
+  company: { en: "Company", zh: "Company" },
+  topic: { en: "Topic", zh: "Topic" },
+  trend: { en: "Trend", zh: "Trend" },
+  keyword: { en: "Keyword", zh: "Keyword" },
 };
 
 type Locale = "en" | "zh";
@@ -52,14 +52,7 @@ interface WatchlistRow {
   alertRules?: Array<{ id: string; enabled: boolean; alertType: string }>;
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminWatchlists() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -91,11 +84,7 @@ export default function AdminWatchlists() {
     key;
 
   const handleDelete = async (id: string) => {
-    if (
-      !confirm(
-        locale === "zh" ? "确定删除这条监控吗？" : "Are you sure you want to delete this watchlist?"
-      )
-    ) {
+    if (!confirm("Are you sure you want to delete this watchlist?")) {
       return;
     }
     try {
@@ -138,7 +127,7 @@ export default function AdminWatchlists() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder={locale === "zh" ? "搜索关键词或邮箱" : "Search keyword or email"}
+          placeholder="Search keyword or email"
           className="h-10 min-w-[260px] flex-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         />
         <select
@@ -149,14 +138,14 @@ export default function AdminWatchlists() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">{locale === "zh" ? "全部类型" : "All types"}</option>
+          <option value="">All types</option>
           <option value="company">{getTypeLabel("company")}</option>
           <option value="topic">{getTypeLabel("topic")}</option>
           <option value="trend">{getTypeLabel("trend")}</option>
           <option value="keyword">{getTypeLabel("keyword")}</option>
         </select>
         <button className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)]">
-          {locale === "zh" ? "搜索" : "Search"}
+          Search
         </button>
       </form>
 
@@ -169,9 +158,7 @@ export default function AdminWatchlists() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <Bell className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">
-            {locale === "zh" ? "暂无监控" : "No watchlists yet"}
-          </p>
+          <p className="text-[var(--muted)]">No watchlists yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
@@ -203,16 +190,15 @@ export default function AdminWatchlists() {
                   >
                     {wl.notifyEmail
                       ? locale === "zh"
-                        ? "是"
+                        ? "Yes"
                         : "Yes"
                       : locale === "zh"
-                        ? "否"
+                        ? "No"
                         : "No"}
                   </span>
                 </div>
                 <div className="col-span-1 text-xs text-[var(--muted)]">
-                  {wl.alertRules?.filter((rule) => rule.enabled).length || 0}{" "}
-                  {locale === "zh" ? "条" : "alerts"}
+                  {wl.alertRules?.filter((rule) => rule.enabled).length || 0} alerts
                 </div>
                 <div className="col-span-2 text-sm text-[var(--muted)]">
                   {wl.createdAt ? new Date(wl.createdAt).toLocaleDateString() : "-"}
@@ -238,17 +224,17 @@ export default function AdminWatchlists() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          {locale === "zh" ? "上一页" : "Previous"}
+          Previous
         </button>
         <span>
-          {locale === "zh" ? `第 ${page} / ${totalPages} 页` : `Page ${page} / ${totalPages}`}
+          Page {page} / {totalPages}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          {locale === "zh" ? "下一页" : "Next"}
+          Next
         </button>
       </div>
     </div>

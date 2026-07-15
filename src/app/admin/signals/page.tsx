@@ -12,22 +12,22 @@ const translations = {
     "signals.noSignals": "No signals yet",
   },
   zh: {
-    "signals.title": "信号管理",
-    "signals.browseSignals": "浏览 AI 生成的智能信号",
-    "signals.latest": "最新",
-    "signals.trending": "热门",
-    "signals.noSignals": "暂无信号",
+    "signals.title": "Signals",
+    "signals.browseSignals": "Browse AI-generated intelligence signals",
+    "signals.latest": "Latest",
+    "signals.trending": "Trending",
+    "signals.noSignals": "No signals yet",
   },
 };
 
 const categoryConfig: Record<string, { labelEn: string; labelZh: string }> = {
   ai: { labelEn: "AI", labelZh: "AI" },
-  ev: { labelEn: "EV", labelZh: "电动车" },
-  energy: { labelEn: "Energy", labelZh: "能源" },
-  climate_tech: { labelEn: "Climate", labelZh: "气候科技" },
-  robotics: { labelEn: "Robotics", labelZh: "机器人" },
-  semiconductors: { labelEn: "Chips", labelZh: "芯片" },
-  space: { labelEn: "Space", labelZh: "航天" },
+  ev: { labelEn: "EV", labelZh: "EV" },
+  energy: { labelEn: "Energy", labelZh: "Energy" },
+  climate_tech: { labelEn: "Climate", labelZh: "Climate" },
+  robotics: { labelEn: "Robotics", labelZh: "Robotics" },
+  semiconductors: { labelEn: "Chips", labelZh: "Chips" },
+  space: { labelEn: "Space", labelZh: "Space" },
 };
 
 type Locale = "en" | "zh";
@@ -45,14 +45,7 @@ interface AdminSignalRow {
   };
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminSignals() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -98,14 +91,7 @@ export default function AdminSignals() {
   };
 
   const regenerateSignal = async (id: string) => {
-    if (
-      !confirm(
-        locale === "zh"
-          ? "确定基于源文章重新生成这个信号吗？"
-          : "Regenerate this signal from the source article?"
-      )
-    )
-      return;
+    if (!confirm("Regenerate this signal from the source article?")) return;
     const res = await fetch(`/api/admin/signals/${id}/regenerate`, { method: "POST" });
     if (res.ok) {
       setSignals((items) => items.filter((item) => item.id !== id));
@@ -201,7 +187,7 @@ export default function AdminSignals() {
                   type="button"
                   onClick={() => regenerateSignal(s.id)}
                   className="rounded p-2 text-[var(--muted)] hover:text-[var(--accent)]"
-                  title={locale === "zh" ? "重新生成" : "Regenerate"}
+                  title="Regenerate"
                 >
                   <RefreshCcw className="h-4 w-4" />
                 </button>

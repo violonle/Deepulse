@@ -17,16 +17,16 @@ const translations = {
     searchPlaceholder: "Search topics",
   },
   zh: {
-    "topics.title": "主题管理",
-    "topics.manage": "管理主题（公司、人物、技术）",
-    "topics.name": "名称",
-    "topics.category": "分类",
-    "topics.signalCount": "信号数量",
-    "topics.trending": "热门",
-    "topics.actions": "操作",
-    "topics.delete": "删除",
-    "topics.noTopics": "暂无主题",
-    searchPlaceholder: "搜索主题",
+    "topics.title": "Topics",
+    "topics.manage": "Manage topics (companies, people, technologies)",
+    "topics.name": "Name",
+    "topics.category": "Category",
+    "topics.signalCount": "Signal Count",
+    "topics.trending": "Trending",
+    "topics.actions": "Actions",
+    "topics.delete": "Delete",
+    "topics.noTopics": "No topics found",
+    searchPlaceholder: "Search topics",
   },
 };
 
@@ -40,14 +40,7 @@ interface TopicRow {
   isTrending: boolean;
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminTopics() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -77,12 +70,9 @@ export default function AdminTopics() {
   };
 
   const handleEdit = async (topic: TopicRow) => {
-    const name = prompt(locale === "zh" ? "主题名称" : "Topic name", topic.name);
+    const name = prompt("Topic name", topic.name);
     if (!name) return;
-    const category = prompt(
-      locale === "zh" ? "分类 slug（可留空）" : "Category slug (optional)",
-      topic.category || ""
-    );
+    const category = prompt("Category slug (optional)", topic.category || "");
     const res = await fetch("/api/admin/topics", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -96,11 +86,7 @@ export default function AdminTopics() {
   };
 
   const handleDelete = async (id: string) => {
-    if (
-      !confirm(
-        locale === "zh" ? "确定删除这个主题吗？" : "Are you sure you want to delete this topic?"
-      )
-    ) {
+    if (!confirm("Are you sure you want to delete this topic?")) {
       return;
     }
     try {
@@ -150,7 +136,7 @@ export default function AdminTopics() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <TrendingUp className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">{locale === "zh" ? "暂无主题" : "No topics yet"}</p>
+          <p className="text-[var(--muted)]">No topics yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
@@ -185,10 +171,10 @@ export default function AdminTopics() {
                   >
                     {topic.isTrending
                       ? locale === "zh"
-                        ? "是"
+                        ? "Yes"
                         : "Yes"
                       : locale === "zh"
-                        ? "否"
+                        ? "No"
                         : "No"}
                   </button>
                 </div>
@@ -196,7 +182,7 @@ export default function AdminTopics() {
                   <button
                     onClick={() => handleEdit(topic)}
                     className="rounded p-1 text-[var(--muted)] hover:text-[var(--accent)]"
-                    title={locale === "zh" ? "编辑" : "Edit"}
+                    title="Edit"
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>

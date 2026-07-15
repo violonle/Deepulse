@@ -14,37 +14,30 @@ const translations = {
     "articles.failed": "Failed",
   },
   zh: {
-    "categories.title": "分类管理",
-    "categories.manage": "管理行业分类",
-    "categories.name": "名称",
-    "categories.signalCount": "信号数量",
-    "articles.all": "全部",
-    "articles.pending": "待处理",
-    "articles.processed": "已处理",
-    "articles.failed": "失败",
+    "categories.title": "Categories",
+    "categories.manage": "Manage industry categories",
+    "categories.name": "Name",
+    "categories.signalCount": "Signal Count",
+    "articles.all": "All",
+    "articles.pending": "Pending",
+    "articles.processed": "Processed",
+    "articles.failed": "Failed",
   },
 };
 
 const categoryConfig = [
-  { key: "ai", labelEn: "AI", labelZh: "人工智能" },
-  { key: "ev", labelEn: "EV", labelZh: "新能源汽车" },
-  { key: "energy", labelEn: "Energy", labelZh: "能源" },
-  { key: "climate_tech", labelEn: "Climate Tech", labelZh: "气候科技" },
-  { key: "robotics", labelEn: "Robotics", labelZh: "机器人" },
-  { key: "semiconductors", labelEn: "Semiconductors", labelZh: "半导体" },
-  { key: "space", labelEn: "Space", labelZh: "航天" },
+  { key: "ai", labelEn: "AI", labelZh: "AI" },
+  { key: "ev", labelEn: "EV", labelZh: "EV" },
+  { key: "energy", labelEn: "Energy", labelZh: "Energy" },
+  { key: "climate_tech", labelEn: "Climate Tech", labelZh: "Climate Tech" },
+  { key: "robotics", labelEn: "Robotics", labelZh: "Robotics" },
+  { key: "semiconductors", labelEn: "Semiconductors", labelZh: "Semiconductors" },
+  { key: "space", labelEn: "Space", labelZh: "Space" },
 ];
 
 type Locale = "en" | "zh";
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminCategories() {
   const [locale, setLocale] = useState<Locale>("en");

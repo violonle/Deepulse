@@ -16,47 +16,47 @@ const translations = {
     "subscriptions.noSubscriptions": "No subscriptions found",
   },
   zh: {
-    "subscriptions.title": "订阅管理",
-    "subscriptions.manage": "管理用户订阅",
-    "subscriptions.user": "用户",
-    "subscriptions.plan": "套餐",
-    "subscriptions.status": "状态",
-    "subscriptions.startDate": "开始日期",
-    "subscriptions.endDate": "结束日期",
-    "subscriptions.subscriptionId": "订阅 ID",
-    "subscriptions.noSubscriptions": "暂无订阅",
+    "subscriptions.title": "Subscriptions",
+    "subscriptions.manage": "Manage user subscriptions",
+    "subscriptions.user": "User",
+    "subscriptions.plan": "Plan",
+    "subscriptions.status": "Status",
+    "subscriptions.startDate": "Start Date",
+    "subscriptions.endDate": "End Date",
+    "subscriptions.subscriptionId": "Subscription ID",
+    "subscriptions.noSubscriptions": "No subscriptions found",
   },
 };
 
 const planConfig = {
-  free: { labelEn: "Free", labelZh: "免费", color: "bg-gray-100 text-gray-600", icon: User },
+  free: { labelEn: "Free", labelZh: "Free", color: "bg-gray-100 text-gray-600", icon: User },
   premium: {
     labelEn: "Premium",
-    labelZh: "高级版",
+    labelZh: "Premium",
     color: "bg-purple-100 text-purple-600",
     icon: Crown,
   },
   pro: {
     labelEn: "Premium",
-    labelZh: "高级版",
+    labelZh: "Premium",
     color: "bg-purple-100 text-purple-600",
     icon: Crown,
   },
   intelligence: {
     labelEn: "Premium",
-    labelZh: "高级版",
+    labelZh: "Premium",
     color: "bg-purple-100 text-purple-600",
     icon: Crown,
   },
 };
 
 const subscriptionStatusLabels: Record<string, { en: string; zh: string }> = {
-  free: { en: "Free", zh: "免费" },
-  active: { en: "Active", zh: "有效" },
-  trialing: { en: "Trialing", zh: "试用中" },
-  canceled: { en: "Canceled", zh: "已取消" },
-  past_due: { en: "Past due", zh: "逾期" },
-  unpaid: { en: "Unpaid", zh: "未支付" },
+  free: { en: "Free", zh: "Free" },
+  active: { en: "Active", zh: "Active" },
+  trialing: { en: "Trialing", zh: "Trialing" },
+  canceled: { en: "Canceled", zh: "Canceled" },
+  past_due: { en: "Past due", zh: "Past due" },
+  unpaid: { en: "Unpaid", zh: "Unpaid" },
 };
 
 type Locale = "en" | "zh";
@@ -74,14 +74,7 @@ interface SubscriptionRow {
   }>;
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminSubscriptions() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -151,7 +144,7 @@ export default function AdminSubscriptions() {
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder={locale === "zh" ? "搜索邮箱" : "Search email"}
+          placeholder="Search email"
           className="h-10 min-w-[260px] flex-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         />
         <select
@@ -162,12 +155,12 @@ export default function AdminSubscriptions() {
           }}
           className="h-10 rounded-md border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
         >
-          <option value="">{locale === "zh" ? "全部套餐" : "All plans"}</option>
-          <option value="free">{locale === "zh" ? "免费" : "Free"}</option>
-          <option value="premium">{locale === "zh" ? "高级版" : "Premium"}</option>
+          <option value="">All plans</option>
+          <option value="free">Free</option>
+          <option value="premium">Premium</option>
         </select>
         <button className="h-10 rounded-md bg-[var(--foreground)] px-4 text-sm text-[var(--background)]">
-          {locale === "zh" ? "搜索" : "Search"}
+          Search
         </button>
       </form>
 
@@ -180,9 +173,7 @@ export default function AdminSubscriptions() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <CreditCard className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">
-            {locale === "zh" ? "暂无订阅" : "No subscriptions yet"}
-          </p>
+          <p className="text-[var(--muted)]">No subscriptions yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
@@ -238,10 +229,10 @@ export default function AdminSubscriptions() {
                     >
                       {sub.plan === "free"
                         ? locale === "zh"
-                          ? "升级高级版"
+                          ? "Make Premium"
                           : "Make Premium"
                         : locale === "zh"
-                          ? "设为免费"
+                          ? "Set Free"
                           : "Set Free"}
                     </button>
                   </div>
@@ -258,17 +249,17 @@ export default function AdminSubscriptions() {
           disabled={page <= 1}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          {locale === "zh" ? "上一页" : "Previous"}
+          Previous
         </button>
         <span>
-          {locale === "zh" ? `第 ${page} / ${totalPages} 页` : `Page ${page} / ${totalPages}`}
+          Page {page} / {totalPages}
         </span>
         <button
           onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
           disabled={page >= totalPages}
           className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
         >
-          {locale === "zh" ? "下一页" : "Next"}
+          Next
         </button>
       </div>
     </div>

@@ -22,21 +22,21 @@ interface QueueStatus {
 }
 
 const NEWSLETTER_TYPES = [
-  { value: "daily_brief", label: "每日简报（免费）", schedule: "daily" },
-  { value: "weekly_roundup", label: "每周汇总（免费）", schedule: "weekly" },
-  { value: "ai_daily", label: "AI 情报日报（高级版）", schedule: "daily" },
-  { value: "ev_daily", label: "电动车情报日报（高级版）", schedule: "daily" },
-  { value: "energy_weekly", label: "能源情报周报（高级版）", schedule: "weekly" },
-  { value: "semiconductor_weekly", label: "半导体周报（高级版）", schedule: "weekly" },
-  { value: "space_weekly", label: "航天周报（高级版）", schedule: "weekly" },
+  { value: "daily_brief", label: "Daily Brief (Free)", schedule: "daily" },
+  { value: "weekly_roundup", label: "Weekly Roundup (Free)", schedule: "weekly" },
+  { value: "ai_daily", label: "AI Intelligence Daily (Premium)", schedule: "daily" },
+  { value: "ev_daily", label: "EV Intelligence Daily (Premium)", schedule: "daily" },
+  { value: "energy_weekly", label: "Energy Intelligence Weekly (Premium)", schedule: "weekly" },
+  { value: "semiconductor_weekly", label: "Semiconductor Weekly (Premium)", schedule: "weekly" },
+  { value: "space_weekly", label: "Space Weekly (Premium)", schedule: "weekly" },
 ];
 
 const newsletterStatusLabels: Record<string, string> = {
-  draft: "草稿",
-  scheduled: "已排期",
-  sending: "发送中",
-  sent: "已发送",
-  failed: "失败",
+  draft: "Draft",
+  scheduled: "Scheduled",
+  sending: "Sending",
+  sent: "Sent",
+  failed: "Failed",
 };
 
 export default function AdminNewsletters() {
@@ -72,7 +72,7 @@ export default function AdminNewsletters() {
   }
 
   async function deleteNewsletter(id: string) {
-    if (!confirm("确定删除这封生成的通讯吗？")) return;
+    if (!confirm("Delete this generated newsletter?")) return;
     const res = await fetch(`/api/admin/newsletters?id=${id}`, { method: "DELETE" });
     if (res.ok) setNewsletters((items) => items.filter((item) => item.id !== id));
   }
@@ -88,13 +88,13 @@ export default function AdminNewsletters() {
       });
       const data = await res.json();
       if (res.ok) {
-        setMessage(`已加入队列：${type}（任务：${data.jobId}）`);
+        setMessage(`Queued ${type} (job: ${data.jobId}).`);
         setTimeout(loadNewsletters, 2000);
       } else {
-        setMessage(`错误：${data.error}`);
+        setMessage(`Error: ${data.error}`);
       }
     } catch {
-      setMessage("触发通讯失败");
+      setMessage("Failed to trigger newsletter.");
     }
     setTriggering(false);
   }
@@ -110,13 +110,13 @@ export default function AdminNewsletters() {
       });
       const data = await res.json();
       if (res.ok) {
-        setMessage(`已排期 ${data.scheduled} 封通讯，跳过 ${data.skipped} 封。`);
+        setMessage(`Scheduled ${data.scheduled} newsletters and skipped ${data.skipped}.`);
         setTimeout(loadNewsletters, 2000);
       } else {
-        setMessage(`错误：${data.error}`);
+        setMessage(`Error: ${data.error}`);
       }
     } catch {
-      setMessage("通讯排期失败");
+      setMessage("Failed to schedule newsletters.");
     }
     setTriggering(false);
   }
@@ -124,13 +124,15 @@ export default function AdminNewsletters() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">通讯管理</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">生成、排期并追踪通讯投放。</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Newsletter Management</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Generate, schedule, and track newsletter deliveries.
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">快速发送</h2>
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">Quick Send</h2>
           <div className="mt-4 space-y-2">
             {NEWSLETTER_TYPES.map((nt) => (
               <button
@@ -148,7 +150,7 @@ export default function AdminNewsletters() {
         </div>
 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">批量排期</h2>
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">Batch Scheduling</h2>
           <div className="mt-4 space-y-3">
             <button
               type="button"
@@ -157,7 +159,7 @@ export default function AdminNewsletters() {
               className="flex w-full items-center gap-2 rounded bg-[var(--foreground)] px-4 py-2.5 text-sm font-medium text-[var(--background)] transition hover:opacity-90 disabled:opacity-50"
             >
               <Calendar className="h-4 w-4" />
-              排期高级版日报（AI + 电动车）
+              Schedule Premium Daily (AI + EV)
             </button>
             <button
               type="button"
@@ -166,20 +168,20 @@ export default function AdminNewsletters() {
               className="flex w-full items-center gap-2 rounded border border-[var(--border)] px-4 py-2.5 text-sm font-medium transition hover:border-[var(--border-strong)] disabled:opacity-50"
             >
               <Calendar className="h-4 w-4" />
-              排期高级版周报（能源 + 半导体 + 航天）
+              Schedule Premium Weekly (Energy + Semiconductors + Space)
             </button>
           </div>
 
           {queueStatus && (
             <div className="mt-6 border-t border-[var(--border)] pt-4">
               <h3 className="text-xs font-semibold tracking-[0.12em] text-[var(--muted)] uppercase">
-                队列状态
+                Queue Status
               </h3>
               <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <div>等待中：{queueStatus.waiting}</div>
-                <div>执行中：{queueStatus.active}</div>
-                <div>已完成：{queueStatus.completed}</div>
-                <div>失败：{queueStatus.failed}</div>
+                <div>Waiting: {queueStatus.waiting}</div>
+                <div>Active: {queueStatus.active}</div>
+                <div>Completed: {queueStatus.completed}</div>
+                <div>Failed: {queueStatus.failed}</div>
               </div>
             </div>
           )}
@@ -194,14 +196,14 @@ export default function AdminNewsletters() {
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
         <div className="border-b border-[var(--border)] px-5 py-3">
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">历史记录</h2>
+          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">History</h2>
         </div>
         {loading ? (
-          <div className="p-12 text-center text-sm text-[var(--muted)]">加载中...</div>
+          <div className="p-12 text-center text-sm text-[var(--muted)]">Loading...</div>
         ) : newsletters.length === 0 ? (
           <div className="p-12 text-center">
             <Mail className="mx-auto h-6 w-6 text-[var(--accent)]" />
-            <p className="mt-3 text-sm text-[var(--muted)]">暂无通讯。</p>
+            <p className="mt-3 text-sm text-[var(--muted)]">No newsletters found.</p>
           </div>
         ) : (
           <div className="divide-y divide-[var(--border)]">
@@ -228,10 +230,10 @@ export default function AdminNewsletters() {
                   ))}
                 </select>
                 <div className="text-sm text-[var(--muted)]">
-                  {newsletter.recipientCount} 位收件人
+                  {newsletter.recipientCount} recipients
                 </div>
                 <div className="text-sm text-[var(--muted)]">
-                  打开率 {newsletter.openRate ?? 0}% · 点击率 {newsletter.clickRate ?? 0}%
+                  Open rate {newsletter.openRate ?? 0}% · Click rate {newsletter.clickRate ?? 0}%
                 </div>
                 <button
                   type="button"

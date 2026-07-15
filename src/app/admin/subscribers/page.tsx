@@ -14,22 +14,22 @@ const translations = {
     searchPlaceholder: "Search by email...",
   },
   zh: {
-    "subscribers.title": "通讯订阅者",
-    "subscribers.manage": "管理通讯订阅者",
-    "subscribers.email": "邮箱",
-    "subscribers.status": "状态",
-    "subscribers.subscribedAt": "订阅时间",
-    "subscribers.actions": "操作",
-    searchPlaceholder: "按邮箱搜索...",
+    "subscribers.title": "Newsletter Subscribers",
+    "subscribers.manage": "Manage newsletter subscribers",
+    "subscribers.email": "Email",
+    "subscribers.status": "Status",
+    "subscribers.subscribedAt": "Subscribed At",
+    "subscribers.actions": "Actions",
+    searchPlaceholder: "Search by email...",
   },
 };
 
 type Locale = "en" | "zh";
 
 const subscriberStatusLabels: Record<string, { en: string; zh: string }> = {
-  active: { en: "Active", zh: "已订阅" },
-  unsubscribed: { en: "Unsubscribed", zh: "已退订" },
-  bounced: { en: "Bounced", zh: "退信" },
+  active: { en: "Active", zh: "Active" },
+  unsubscribed: { en: "Unsubscribed", zh: "Unsubscribed" },
+  bounced: { en: "Bounced", zh: "Bounced" },
 };
 
 interface NewsletterSubscriberRow {
@@ -39,14 +39,7 @@ interface NewsletterSubscriberRow {
   subscribedAt?: string | null;
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminSubscribers() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -81,7 +74,7 @@ export default function AdminSubscribers() {
   }
 
   async function deleteSubscriber(id: string) {
-    if (!confirm(locale === "zh" ? "确定删除这个订阅者吗？" : "Delete this subscriber?")) return;
+    if (!confirm("Delete this subscriber?")) return;
     const res = await fetch(`/api/admin/subscribers?id=${id}`, { method: "DELETE" });
     if (res.ok) setSubscribers((items) => items.filter((item) => item.id !== id));
   }
@@ -102,9 +95,7 @@ export default function AdminSubscribers() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <Mail className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">
-            {locale === "zh" ? "暂无订阅者" : "No subscribers yet"}
-          </p>
+          <p className="text-[var(--muted)]">No subscribers yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">

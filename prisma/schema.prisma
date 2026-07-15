@@ -157,40 +157,42 @@ enum AIProcessingStatus {
 // ============================================================
 
 model Source {
-  id                   String   @id @default(uuid()) @db.Uuid
+  id                   String    @id @default(uuid()) @db.Uuid
   name                 String
-  rssUrl               String   @unique
+  rssUrl               String    @unique
   homepageUrl          String
   country              String?
-  language             String   @default("en")
-  active               Boolean  @default(true)
-  fetchIntervalMinutes Int      @default(10)
+  language             String    @default("en")
+  active               Boolean   @default(true)
+  fetchIntervalMinutes Int       @default(10)
   lastFetchedAt        DateTime?
-  createdAt            DateTime @default(now())
+  createdAt            DateTime  @default(now())
   updatedAt            DateTime?
 
-  articles             Article[]
-  rssFetchLogs         RssFetchLog[]
+  articles     Article[]
+  rssFetchLogs RssFetchLog[]
 
   @@index([active])
   @@map("sources")
 }
 
 model Article {
-  id               String        @id @default(uuid()) @db.Uuid
-  sourceId         String        @db.Uuid
-  title            String
-  url              String        @unique
-  publishedAt      DateTime
-  contentHash      String?
-  status           ArticleStatus @default(pending)
-  fetchAttemptCount Int          @default(0)
-  errorMessage     String?
-  createdAt        DateTime      @default(now())
+  id                String        @id @default(uuid()) @db.Uuid
+  sourceId          String        @db.Uuid
+  title             String
+  url               String        @unique
+  publishedAt       DateTime
+  contentHash       String?
+  status            ArticleStatus @default(pending)
+  fetchAttemptCount Int           @default(0)
+  errorMessage      String?
+  createdAt         DateTime      @default(now())
 
-  source           Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  signal           Signal?
-  aiPipelineLogs   AiPipelineLog[]
+  source          Source           @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  signal          Signal?
+  aiPipelineLogs  AiPipelineLog[]
+  entityRelations EntityRelation[]
+  entityMentions  EntityMention[]
 
   @@index([sourceId])
   @@index([status])
@@ -214,18 +216,19 @@ model Signal {
   recencyScore    Float
   discussionScore Float          @default(0)
   overallScore    Float
-  status          SignalStatus    @default(draft)
+  status          SignalStatus   @default(draft)
   reviewedAt      DateTime?
   reviewedBy      String?
   viewCount       Int            @default(0)
   createdAt       DateTime       @default(now())
 
-  article         Article        @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  article         Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
   bookmarks       Bookmark[]
   userEvents      UserEvent[]
   alertDeliveries AlertDelivery[]
   topicSignals    TopicSignal[]
   trendSignals    TrendSignal[]
+  threadSignals   ThreadSignal[]
 
   @@index([overallScore(sort: Desc)])
   @@index([category, overallScore(sort: Desc)])
@@ -236,16 +239,16 @@ model Signal {
 }
 
 model Topic {
-  id           String          @id @default(uuid()) @db.Uuid
-  name         String          @unique
-  slug         String          @unique
-  description  String?
-  category     SignalCategory?
-  logoUrl      String?
-  signalCount  Int             @default(0)
-  isTrending   Boolean         @default(false)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime?
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String          @unique
+  slug        String          @unique
+  description String?
+  category    SignalCategory?
+  logoUrl     String?
+  signalCount Int             @default(0)
+  isTrending  Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime?
 
   topicSignals TopicSignal[]
 
@@ -261,8 +264,8 @@ model TopicSignal {
   signalId  String   @db.Uuid
   createdAt DateTime @default(now())
 
-  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
-  signal    Signal   @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  topic  Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 
   @@unique([topicId, signalId])
   @@index([topicId])
@@ -282,8 +285,8 @@ model Trend {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime?
 
-  trendSignals  TrendSignal[]
-  reports       TrendReport[]
+  trendSignals TrendSignal[]
+  reports      TrendReport[]
 
   @@index([category])
   @@index([momentumScore(sort: Desc)])
@@ -303,7 +306,7 @@ model TrendReport {
   generatedAt   DateTime          @default(now())
   createdAt     DateTime          @default(now())
 
-  trend         Trend             @relation(fields: [trendId], references: [id], onDelete: Cascade)
+  trend           Trend           @relation(fields: [trendId], references: [id], onDelete: Cascade)
   alertDeliveries AlertDelivery[]
 
   @@index([trendId])
@@ -318,8 +321,8 @@ model TrendSignal {
   signalId  String   @db.Uuid
   createdAt DateTime @default(now())
 
-  trend     Trend    @relation(fields: [trendId], references: [id], onDelete: Cascade)
-  signal    Signal   @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  trend  Trend  @relation(fields: [trendId], references: [id], onDelete: Cascade)
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 
   @@unique([trendId, signalId])
   @@index([trendId])
@@ -328,25 +331,25 @@ model TrendSignal {
 }
 
 model User {
-  id                   String              @id @default(uuid()) @db.Uuid
-  email                String              @unique
-  name                 String?
-  plan                 UserPlan            @default(free)
-  paymentCustomerId    String?             @unique
-  beehiivSubscriberId  String?
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime?
+  id                  String    @id @default(uuid()) @db.Uuid
+  email               String    @unique
+  name                String?
+  plan                UserPlan  @default(free)
+  paymentCustomerId   String?   @unique
+  beehiivSubscriberId String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime?
 
-  subscriptions        UserSubscription[]
-  interests            UserInterest[]
-  follows              UserFollow[]
-  bookmarks            Bookmark[]
-  watchlists           Watchlist[]
-  alertRules           AlertRule[]
-  alertDeliveries      AlertDelivery[]
-  analystQueries       AnalystQuery[]
-  userEvents           UserEvent[]
-  adminUser            AdminUser?
+  subscriptions         UserSubscription[]
+  interests             UserInterest[]
+  follows               UserFollow[]
+  bookmarks             Bookmark[]
+  watchlists            Watchlist[]
+  alertRules            AlertRule[]
+  alertDeliveries       AlertDelivery[]
+  analystQueries        AnalystQuery[]
+  userEvents            UserEvent[]
+  adminUser             AdminUser?
   newsletterSubscribers NewsletterSubscriber[]
 
   @@index([email])
@@ -355,13 +358,13 @@ model User {
 }
 
 model UserFollow {
-  id          String           @id @default(uuid()) @db.Uuid
-  userId      String           @db.Uuid
-  entityType  FollowEntityType
-  entityId    String
-  createdAt   DateTime         @default(now())
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  entityType FollowEntityType
+  entityId   String
+  createdAt  DateTime         @default(now())
 
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, entityType, entityId])
   @@index([userId])
@@ -370,19 +373,19 @@ model UserFollow {
 }
 
 model UserSubscription {
-  id                   String    @id @default(uuid()) @db.Uuid
-  userId               String    @db.Uuid
-  providerSubscriptionId String  @unique
-  providerPriceId      String
-  plan                 UserPlan
-  status               String
-  currentPeriodStart   DateTime?
-  currentPeriodEnd     DateTime?
-  canceledAt           DateTime?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime?
+  id                     String    @id @default(uuid()) @db.Uuid
+  userId                 String    @db.Uuid
+  providerSubscriptionId String    @unique
+  providerPriceId        String
+  plan                   UserPlan
+  status                 String
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  canceledAt             DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime?
 
-  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([providerSubscriptionId])
@@ -391,14 +394,14 @@ model UserSubscription {
 }
 
 model UserInterest {
-  id        String          @id @default(uuid()) @db.Uuid
-  userId    String          @db.Uuid
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
   category  SignalCategory
-  weight    Float           @default(0.5)
-  source    String          @default("implicit")
+  weight    Float          @default(0.5)
+  source    String         @default("implicit")
   updatedAt DateTime?
 
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, category])
   @@index([userId])
@@ -411,8 +414,8 @@ model Bookmark {
   signalId  String   @db.Uuid
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  signal    Signal   @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
 
   @@unique([userId, signalId])
   @@index([userId])
@@ -428,8 +431,8 @@ model Watchlist {
   notifyEmail Boolean       @default(true)
   createdAt   DateTime      @default(now())
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  alertRules  AlertRule[]
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertRules AlertRule[]
 
   @@unique([userId, type, keyword])
   @@index([userId])
@@ -438,17 +441,17 @@ model Watchlist {
 }
 
 model AlertRule {
-  id          String        @id @default(uuid()) @db.Uuid
-  userId      String        @db.Uuid
-  watchlistId String        @db.Uuid
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  watchlistId String    @db.Uuid
   alertType   AlertType
-  enabled     Boolean       @default(true)
-  createdAt   DateTime      @default(now())
+  enabled     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
   updatedAt   DateTime?
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  watchlist   Watchlist     @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
-  deliveries  AlertDelivery[]
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  watchlist  Watchlist       @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  deliveries AlertDelivery[]
 
   @@unique([userId, watchlistId, alertType])
   @@index([userId])
@@ -457,21 +460,21 @@ model AlertRule {
 }
 
 model AlertDelivery {
-  id          String    @id @default(uuid()) @db.Uuid
-  userId      String    @db.Uuid
-  alertRuleId String    @db.Uuid
-  signalId    String?   @db.Uuid
-  reportId    String?   @db.Uuid
-  channel     String
-  status      String
-  sentAt      DateTime?
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  alertRuleId  String    @db.Uuid
+  signalId     String?   @db.Uuid
+  reportId     String?   @db.Uuid
+  channel      String
+  status       String
+  sentAt       DateTime?
   errorMessage String?
-  createdAt   DateTime  @default(now())
+  createdAt    DateTime  @default(now())
 
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  alertRule   AlertRule   @relation(fields: [alertRuleId], references: [id], onDelete: Cascade)
-  signal      Signal?     @relation(fields: [signalId], references: [id], onDelete: Cascade)
-  report      TrendReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertRule AlertRule    @relation(fields: [alertRuleId], references: [id], onDelete: Cascade)
+  signal    Signal?      @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  report    TrendReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@unique([alertRuleId, signalId, channel])
   @@unique([alertRuleId, reportId, channel])
@@ -489,7 +492,7 @@ model AnalystQuery {
   citations Json?
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([createdAt(sort: Desc)])
@@ -507,8 +510,8 @@ model UserEvent {
   sessionId   String?
   createdAt   DateTime        @default(now())
 
-  user        User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  signal      Signal?         @relation(fields: [signalId], references: [id], onDelete: SetNull)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  signal Signal? @relation(fields: [signalId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([userId, eventType])
@@ -547,7 +550,7 @@ model NewsletterSubscriber {
   subscribedAt        DateTime  @default(now())
   unsubscribedAt      DateTime?
 
-  user                User?     @relation(fields: [userId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
 
   @@index([email])
   @@index([status])
@@ -555,21 +558,21 @@ model NewsletterSubscriber {
 }
 
 model Advertisement {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String    @id @default(uuid()) @db.Uuid
   slot        AdSlot
   type        AdType
-  status      AdStatus @default(draft)
+  status      AdStatus  @default(draft)
   title       String
   imageUrl    String?
   htmlContent String?
   targetUrl   String?
   sponsorName String?
-  impressions Int      @default(0)
-  clicks      Int      @default(0)
-  revenue     Float    @default(0)
+  impressions Int       @default(0)
+  clicks      Int       @default(0)
+  revenue     Float     @default(0)
   startDate   DateTime
   endDate     DateTime
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
   updatedAt   DateTime?
 
   adImpressions AdImpression[]
@@ -587,7 +590,7 @@ model AdImpression {
   clicked   Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  ad        Advertisement @relation(fields: [adId], references: [id], onDelete: Cascade)
+  ad Advertisement @relation(fields: [adId], references: [id], onDelete: Cascade)
 
   @@index([adId])
   @@index([createdAt])
@@ -604,7 +607,7 @@ model RssFetchLog {
   errorMessage  String?
   createdAt     DateTime    @default(now())
 
-  source        Source      @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
 
   @@index([sourceId])
   @@index([status])
@@ -613,18 +616,18 @@ model RssFetchLog {
 }
 
 model AiPipelineLog {
-  id           String            @id @default(uuid()) @db.Uuid
-  articleId    String            @db.Uuid
+  id           String             @id @default(uuid()) @db.Uuid
+  articleId    String             @db.Uuid
   status       AIProcessingStatus
   modelUsed    String?
   inputTokens  Int?
   outputTokens Int?
   durationMs   Int?
   errorMessage String?
-  retryCount   Int               @default(0)
-  createdAt    DateTime          @default(now())
+  retryCount   Int                @default(0)
+  createdAt    DateTime           @default(now())
 
-  article      Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
   @@index([articleId])
   @@index([status])
@@ -655,19 +658,19 @@ model AdminUser {
   role      String
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
   @@map("admin_users")
 }
 
 model AdminCredentials {
-  id              String   @id @default(uuid()) @db.Uuid
-  username        String   @unique
-  passwordHash    String   @map("password_hash")
-  role            String   @default("admin")
-  isActive        Boolean  @default(true) @map("is_active")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime? @map("updated_at")
+  id           String    @id @default(uuid()) @db.Uuid
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  role         String    @default("admin")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime? @map("updated_at")
 
   @@index([username])
   @@map("admin_credentials")
@@ -689,19 +692,19 @@ enum AIProviderType {
 }
 
 model AIProvider {
-  id                String         @id @default(uuid()) @db.Uuid
-  name              String         @unique
-  type              AIProviderType
-  apiKey            String?        // 加密存储
-  apiBaseUrl        String?        // 自定义端点
-  defaultModel      String
-  isDefault         Boolean        @default(false)
-  isActive          Boolean        @default(true)
-  config            Json?          // 额外配置如组织ID等
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime?
+  id           String         @id @default(uuid()) @db.Uuid
+  name         String         @unique
+  type         AIProviderType
+  apiKey       String? // 加密存储
+  apiBaseUrl   String? // 自定义端点
+  defaultModel String
+  isDefault    Boolean        @default(false)
+  isActive     Boolean        @default(true)
+  config       Json? // 额外配置如组织ID等
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime?
 
-  aiProviderModels  AIModel[]
+  aiProviderModels AIModel[]
 
   @@index([type])
   @@index([isDefault])
@@ -709,18 +712,18 @@ model AIProvider {
 }
 
 model AIModel {
-  id              String     @id @default(uuid()) @db.Uuid
-  providerId      String     @db.Uuid
+  id              String   @id @default(uuid()) @db.Uuid
+  providerId      String   @db.Uuid
   name            String
-  modelId         String     // 提供商的实际模型ID
-  contextWindow   Int        @default(128000)
-  inputCostPer1M  Float      @default(0)  // 每百万token成本
-  outputCostPer1M Float      @default(0)
-  isDefault       Boolean    @default(false)
-  isActive        Boolean    @default(true)
-  createdAt       DateTime   @default(now())
+  modelId         String // 提供商的实际模型ID
+  contextWindow   Int      @default(128000)
+  inputCostPer1M  Float    @default(0) // 每百万token成本
+  outputCostPer1M Float    @default(0)
+  isDefault       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
 
-  provider        AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  provider AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@unique([providerId, modelId])
   @@index([providerId])
@@ -737,33 +740,151 @@ enum PaymentProvider {
 }
 
 model PaymentConfig {
-  id                  String          @id @default(uuid()) @db.Uuid
-  provider            PaymentProvider @unique
-  isActive            Boolean         @default(true)
+  id       String          @id @default(uuid()) @db.Uuid
+  provider PaymentProvider @unique
+  isActive Boolean         @default(true)
 
   // Paddle 配置
-  paddleApiKey        String?         // 加密存储
+  paddleApiKey        String? // 加密存储
   paddleClientToken   String?
   paddleWebhookSecret String?
 
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
 
   @@map("payment_configs")
 }
 
 model Price {
-  id            String    @id @default(uuid()) @db.Uuid
-  plan          UserPlan
-  interval      String    // "month" 或 "year"
-  provider      PaymentProvider
-  providerPriceId String  // Paddle Price ID 或 Stripe Price ID
-  amount        Int       // 金额（分）
-  currency      String    @default("USD")
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
+  id              String          @id @default(uuid()) @db.Uuid
+  plan            UserPlan
+  interval        String // "month" 或 "year"
+  provider        PaymentProvider
+  providerPriceId String // Paddle Price ID 或 Stripe Price ID
+  amount          Int // 金额（分）
+  currency        String          @default("USD")
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
 
   @@unique([plan, interval, provider])
   @@index([provider])
   @@map("prices")
+}
+
+// ============================================================
+// News graph
+// ============================================================
+
+enum EntityType {
+  company
+  product
+  technology
+  person
+  event
+}
+
+model Entity {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String
+  type        EntityType
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime?
+
+  outgoingRelations EntityRelation[] @relation("fromEntity")
+  incomingRelations EntityRelation[] @relation("toEntity")
+  mentions          EntityMention[]
+
+  @@unique([name, type])
+  @@index([type])
+  @@map("entities")
+}
+
+model EntityRelation {
+  id              String   @id @default(uuid()) @db.Uuid
+  fromEntityId    String   @db.Uuid
+  toEntityId      String   @db.Uuid
+  relationType    String
+  sourceArticleId String?  @db.Uuid
+  confidence      Float    @default(1.0)
+  createdAt       DateTime @default(now())
+
+  fromEntity    Entity   @relation("fromEntity", fields: [fromEntityId], references: [id], onDelete: Cascade)
+  toEntity      Entity   @relation("toEntity", fields: [toEntityId], references: [id], onDelete: Cascade)
+  sourceArticle Article? @relation(fields: [sourceArticleId], references: [id], onDelete: SetNull)
+
+  @@unique([fromEntityId, toEntityId, relationType])
+  @@index([fromEntityId])
+  @@index([toEntityId])
+  @@index([sourceArticleId])
+  @@map("entity_relations")
+}
+
+model EntityMention {
+  id        String   @id @default(uuid()) @db.Uuid
+  entityId  String   @db.Uuid
+  articleId String   @db.Uuid
+  context   String?
+  sentiment Float?
+  createdAt DateTime @default(now())
+
+  entity  Entity  @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([entityId, articleId])
+  @@index([entityId])
+  @@index([articleId])
+  @@map("entity_mentions")
+}
+
+// ============================================================
+// News threads
+// ============================================================
+
+model NewsThread {
+  id          String    @id @default(uuid()) @db.Uuid
+  topic       String
+  summary     String?
+  keywords    Json?
+  signalCount Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime?
+
+  threadSignals ThreadSignal[]
+
+  @@index([createdAt(sort: Desc)])
+  @@map("news_threads")
+}
+
+model ThreadSignal {
+  id         String   @id @default(uuid()) @db.Uuid
+  threadId   String   @db.Uuid
+  signalId   String   @db.Uuid
+  orderIndex Int      @default(0)
+  relevance  Float    @default(0.5)
+  createdAt  DateTime @default(now())
+
+  thread NewsThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  signal Signal     @relation(fields: [signalId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, signalId])
+  @@index([threadId])
+  @@index([signalId])
+  @@map("thread_signals")
+}
+
+// ============================================================
+// Daily brief
+// ============================================================
+
+model DailyDigest {
+  id        String   @id @default(uuid()) @db.Uuid
+  date      DateTime @unique
+  title     String
+  content   Json
+  stats     Json?
+  createdAt DateTime @default(now())
+
+  @@index([date(sort: Desc)])
+  @@map("daily_digests")
 }

@@ -6,7 +6,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://techpulse.io";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [signals, topics, trends] = await Promise.all([
+  const [signals, topics, trends, entities, threads, digests] = await Promise.all([
     prisma.signal.findMany({
       where: { status: "published" },
       select: { slug: true, createdAt: true },
@@ -19,6 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.trend.findMany({
       select: { slug: true, updatedAt: true },
     }),
+    prisma.entity.findMany({ select: { id: true, updatedAt: true } }),
+    prisma.newsThread.findMany({ select: { id: true, updatedAt: true } }),
+    prisma.dailyDigest.findMany({ select: { id: true, date: true }, take: 100 }),
   ]);
 
   const categories = ["ai", "ev", "energy", "climate_tech", "robotics", "semiconductors", "space"];
@@ -42,6 +45,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.5,
+    },
+    {
+      url: `${APP_URL}/graph`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
+      url: `${APP_URL}/thread`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
+      url: `${APP_URL}/daily`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
     },
     {
       url: `${APP_URL}/pricing`,
@@ -72,6 +93,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: s.createdAt,
       changeFrequency: "weekly" as const,
       priority: 0.6,
+    })),
+    ...entities.map((entity) => ({
+      url: `${APP_URL}/graph/entity/${entity.id}`,
+      lastModified: entity.updatedAt || new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
+    ...threads.map((thread) => ({
+      url: `${APP_URL}/thread/${thread.id}`,
+      lastModified: thread.updatedAt || new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
+    ...digests.map((digest) => ({
+      url: `${APP_URL}/daily?date=${digest.date.toISOString().slice(0, 10)}`,
+      lastModified: digest.date,
+      changeFrequency: "daily" as const,
+      priority: 0.5,
     })),
   ];
 }

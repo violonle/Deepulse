@@ -16,67 +16,42 @@ import {
   Mail,
   Megaphone,
   ScrollText,
-  Globe,
+  GitBranch,
+  Network,
   ChevronDown,
   Bot,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
-type Locale = "en" | "zh";
-
 const translations = {
-  en: {
-    "sidebar.dashboard": "Dashboard",
-    "sidebar.content": "Content",
-    "sidebar.articles": "Articles",
-    "sidebar.sources": "Sources",
-    "sidebar.categories": "Categories",
-    "sidebar.analysis": "Analysis",
-    "sidebar.signals": "Signals",
-    "sidebar.topics": "Topics",
-    "sidebar.trends": "Trends",
-    "sidebar.analyst": "Analyst Queries",
-    "sidebar.users": "Users",
-    "sidebar.subscriptions": "Subscriptions",
-    "sidebar.bookmarks": "Bookmarks",
-    "sidebar.watchlists": "Watchlists",
-    "sidebar.operations": "Operations",
-    "sidebar.newsletters": "Newsletters",
-    "sidebar.subscribers": "Subscribers",
-    "sidebar.ads": "Ads",
-    "sidebar.system": "System",
-    "sidebar.logs": "Logs",
-    "sidebar.systemOperational": "System operational",
-    "sidebar.admin": "Admin",
-    "sidebar.aiProviders": "AI Providers",
-    "sidebar.payment": "Payment",
-  },
-  zh: {
-    "sidebar.dashboard": "仪表盘",
-    "sidebar.content": "内容",
-    "sidebar.articles": "文章",
-    "sidebar.sources": "数据源",
-    "sidebar.categories": "分类",
-    "sidebar.analysis": "分析",
-    "sidebar.signals": "信号",
-    "sidebar.topics": "主题",
-    "sidebar.trends": "趋势",
-    "sidebar.analyst": "分析师查询",
-    "sidebar.users": "用户",
-    "sidebar.subscriptions": "订阅",
-    "sidebar.bookmarks": "收藏",
-    "sidebar.watchlists": "监控",
-    "sidebar.operations": "运营",
-    "sidebar.newsletters": "通讯",
-    "sidebar.subscribers": "订阅者",
-    "sidebar.ads": "广告",
-    "sidebar.system": "系统",
-    "sidebar.logs": "日志",
-    "sidebar.systemOperational": "系统运行正常",
-    "sidebar.admin": "管理",
-    "sidebar.aiProviders": "AI供应商",
-    "sidebar.payment": "支付配置",
-  },
+  "sidebar.dashboard": "Dashboard",
+  "sidebar.content": "Content",
+  "sidebar.articles": "Articles",
+  "sidebar.sources": "Sources",
+  "sidebar.categories": "Categories",
+  "sidebar.daily": "Daily Briefs",
+  "sidebar.entities": "Entities",
+  "sidebar.graph": "News Graph",
+  "sidebar.threads": "News Threads",
+  "sidebar.analysis": "Analysis",
+  "sidebar.signals": "Signals",
+  "sidebar.topics": "Topics",
+  "sidebar.trends": "Trends",
+  "sidebar.analyst": "Analyst Queries",
+  "sidebar.users": "Users",
+  "sidebar.subscriptions": "Subscriptions",
+  "sidebar.bookmarks": "Bookmarks",
+  "sidebar.watchlists": "Watchlists",
+  "sidebar.operations": "Operations",
+  "sidebar.newsletters": "Newsletters",
+  "sidebar.subscribers": "Subscribers",
+  "sidebar.ads": "Ads",
+  "sidebar.system": "System",
+  "sidebar.logs": "Logs",
+  "sidebar.systemOperational": "System operational",
+  "sidebar.admin": "Admin",
+  "sidebar.aiProviders": "AI Providers",
+  "sidebar.payment": "Payment",
 };
 
 type MenuItem = {
@@ -101,12 +76,16 @@ const menuGroups: MenuGroup[] = [
       { labelKey: "sidebar.articles", href: "/admin/articles", icon: FileText },
       { labelKey: "sidebar.sources", href: "/admin/sources", icon: Rss },
       { labelKey: "sidebar.categories", href: "/admin/categories", icon: Tag },
+      { labelKey: "sidebar.daily", href: "/admin/daily", icon: Rss },
     ],
   },
   {
     labelKey: "sidebar.analysis",
     items: [
       { labelKey: "sidebar.signals", href: "/admin/signals", icon: Zap },
+      { labelKey: "sidebar.entities", href: "/admin/entities", icon: Bot },
+      { labelKey: "sidebar.graph", href: "/admin/graph", icon: Network },
+      { labelKey: "sidebar.threads", href: "/admin/threads", icon: GitBranch },
       { labelKey: "sidebar.topics", href: "/admin/topics", icon: TrendingUp },
       { labelKey: "sidebar.trends", href: "/admin/trends", icon: TrendingUp },
       { labelKey: "sidebar.analyst", href: "/admin/analyst", icon: Bot },
@@ -141,38 +120,14 @@ const menuGroups: MenuGroup[] = [
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const [locale, setLocale] = useState<Locale>("en");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["sidebar.dashboard"]);
   const [mounted, setMounted] = useState(false);
 
-  // 防止 hydration mismatch - 等待客户端挂载
   useEffect(() => {
     setMounted(true);
-    try {
-      const saved = localStorage.getItem("admin-locale");
-      if (saved === "en" || saved === "zh") setLocale(saved);
-    } catch {}
   }, []);
 
-  const t = (key: string): string => {
-    if (!mounted) {
-      // 服务端或初始渲染时使用英文
-      return translations.en[key as keyof typeof translations.en] || key;
-    }
-    return (
-      translations[locale]?.[key as keyof typeof translations.en] ||
-      translations.en[key as keyof typeof translations.en] ||
-      key
-    );
-  };
-
-  const toggleLocale = () => {
-    const newLocale = locale === "en" ? "zh" : "en";
-    try {
-      localStorage.setItem("admin-locale", newLocale);
-    } catch {}
-    setLocale(newLocale);
-  };
+  const t = (key: string): string => translations[key as keyof typeof translations] || key;
 
   const toggleGroup = (groupLabel: string) => {
     setExpandedGroups((prev) =>
@@ -185,7 +140,6 @@ export function AdminSidebar() {
     return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
   };
 
-  // 在挂载前不渲染任何动态内容
   if (!mounted) {
     return (
       <aside className="fixed top-0 left-0 z-40 h-screen w-64 overflow-y-auto border-r border-[var(--border)] bg-[var(--sidebar)]">
@@ -281,16 +235,6 @@ export function AdminSidebar() {
 
       {/* Footer */}
       <div className="absolute right-0 bottom-0 left-0 space-y-3 border-t border-[var(--border)] bg-[var(--sidebar)] p-4">
-        <button
-          onClick={toggleLocale}
-          className="flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm transition-colors hover:bg-[var(--muted-soft)]"
-        >
-          <span className="flex items-center gap-2 text-[var(--muted)]">
-            <Globe className="h-4 w-4" />
-            <span>Language / 语言</span>
-          </span>
-          <span className="font-medium">{locale === "en" ? "EN" : "中"}</span>
-        </button>
         <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
           <div className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
           <span>{t("sidebar.systemOperational")}</span>

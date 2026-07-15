@@ -18,28 +18,28 @@ const translations = {
     searchPlaceholder: "Search trends",
   },
   zh: {
-    "trends.title": "趋势管理",
-    "trends.manage": "管理行业趋势",
-    "trends.name": "名称",
-    "trends.category": "分类",
-    "trends.signalCount": "信号数量",
-    "trends.momentum": "动量",
-    "trends.active": "活跃",
-    "trends.actions": "操作",
-    "trends.delete": "删除",
-    "trends.noTrends": "暂无趋势",
-    searchPlaceholder: "搜索趋势",
+    "trends.title": "Trends",
+    "trends.manage": "Manage industry trends",
+    "trends.name": "Name",
+    "trends.category": "Category",
+    "trends.signalCount": "Signal Count",
+    "trends.momentum": "Momentum",
+    "trends.active": "Active",
+    "trends.actions": "Actions",
+    "trends.delete": "Delete",
+    "trends.noTrends": "No trends found",
+    searchPlaceholder: "Search trends",
   },
 };
 
 const categoryLabels: Record<string, { en: string; zh: string }> = {
-  ai: { en: "AI", zh: "人工智能" },
-  ev: { en: "EV", zh: "新能源汽车" },
-  energy: { en: "Energy", zh: "能源" },
-  climate_tech: { en: "Climate Tech", zh: "气候科技" },
-  robotics: { en: "Robotics", zh: "机器人" },
-  semiconductors: { en: "Semiconductors", zh: "半导体" },
-  space: { en: "Space", zh: "航天" },
+  ai: { en: "AI", zh: "AI" },
+  ev: { en: "EV", zh: "EV" },
+  energy: { en: "Energy", zh: "Energy" },
+  climate_tech: { en: "Climate Tech", zh: "Climate Tech" },
+  robotics: { en: "Robotics", zh: "Robotics" },
+  semiconductors: { en: "Semiconductors", zh: "Semiconductors" },
+  space: { en: "Space", zh: "Space" },
 };
 
 type Locale = "en" | "zh";
@@ -53,14 +53,7 @@ interface TrendRow {
   isActive: boolean;
 }
 
-const getLocale = (): Locale => {
-  if (typeof window === "undefined") return "en";
-  try {
-    const saved = localStorage.getItem("admin-locale");
-    if (saved === "en" || saved === "zh") return saved;
-  } catch {}
-  return "en";
-};
+const getLocale = (): Locale => "en";
 
 export default function AdminTrends() {
   const [locale, setLocale] = useState<Locale>("en");
@@ -88,12 +81,9 @@ export default function AdminTrends() {
   };
 
   const handleEdit = async (trend: TrendRow) => {
-    const name = prompt(locale === "zh" ? "趋势名称" : "Trend name", trend.name);
+    const name = prompt("Trend name", trend.name);
     if (!name) return;
-    const category = prompt(
-      locale === "zh" ? "分类 slug（可留空）" : "Category slug (optional)",
-      trend.category || ""
-    );
+    const category = prompt("Category slug (optional)", trend.category || "");
     const res = await fetch("/api/admin/trends", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -107,11 +97,7 @@ export default function AdminTrends() {
   };
 
   const handleDelete = async (id: string) => {
-    if (
-      !confirm(
-        locale === "zh" ? "确定删除这个趋势吗？" : "Are you sure you want to delete this trend?"
-      )
-    ) {
+    if (!confirm("Are you sure you want to delete this trend?")) {
       return;
     }
     try {
@@ -167,7 +153,7 @@ export default function AdminTrends() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)]">
             <TrendingUp className="h-6 w-6 text-[var(--accent)]" />
           </div>
-          <p className="text-[var(--muted)]">{locale === "zh" ? "暂无趋势" : "No trends yet"}</p>
+          <p className="text-[var(--muted)]">No trends yet</p>
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)]">
@@ -212,10 +198,10 @@ export default function AdminTrends() {
                   >
                     {trend.isActive
                       ? locale === "zh"
-                        ? "是"
+                        ? "Yes"
                         : "Yes"
                       : locale === "zh"
-                        ? "否"
+                        ? "No"
                         : "No"}
                   </button>
                 </div>
@@ -223,7 +209,7 @@ export default function AdminTrends() {
                   <button
                     onClick={() => handleEdit(trend)}
                     className="rounded p-1 text-[var(--muted)] hover:text-[var(--accent)]"
-                    title={locale === "zh" ? "编辑" : "Edit"}
+                    title="Edit"
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>
