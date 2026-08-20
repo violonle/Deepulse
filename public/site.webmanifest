@@ -1,0 +1,8 @@
+{
+  "name": "Deepulse",
+  "short_name": "Deepulse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#141713"
+}

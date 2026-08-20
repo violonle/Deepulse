@@ -89,7 +89,7 @@ export function AuthForm({ type }: AuthFormProps) {
 
   if (magicLinkSent) {
     return (
-      <div className="w-full max-w-md">
+      <div className="auth-form w-full max-w-md">
         <div className="mb-12">
           <Link href="/" className="editorial-headline text-3xl font-bold">
             Deepulse
@@ -109,7 +109,7 @@ export function AuthForm({ type }: AuthFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="auth-form w-full max-w-md">
       <div className="mb-12">
         <Link href="/" className="editorial-headline text-3xl font-bold">
           Deepulse
